@@ -68,12 +68,8 @@
     "notesLabel": "Notas (opcional)",
     "notesPlaceholder": "Alergias, restricciones, algo que debamos saber...",
     "totalLabel": "Total",
-    "submit": "Confirmar reserva",
-    "submitting": "Enviando...",
-    "successTitle": "¡Reserva recibida!",
-    "successMessage": "Guardá este código. Tu guía se va a poner en contacto para confirmar los detalles.",
-    "confirmationCode": "Código de confirmación",
-    "newBooking": "Hacer otra reserva",
+    "submit": "Continuar al pago",
+    "submitting": "Redirigiendo al pago...",
     "errors": {
       "required": "Este campo es obligatorio",
       "invalidEmail": "Ingresá un correo válido",
@@ -81,8 +77,10 @@
       "invalidDate": "Elegí una fecha a partir de mañana",
       "maxPeople": "Máximo {max} personas para esta experiencia",
       "minPeople": "Mínimo 1 persona",
-      "generic": "Algo salió mal. Intentá de nuevo."
-    }
+      "generic": "Algo salió mal. Intentá de nuevo.",
+      "paymentUnavailable": "No pudimos abrir el pago en este momento. Intentá de nuevo en unos minutos."
+    },
+    "payNote": "Pagás de forma segura con tarjeta en Wompi (Banco Agrícola). Tu reserva se confirma al recibir el pago."
   },
   "account": {
     "signUp": {
@@ -132,7 +130,14 @@
       "reservationsTitle": "Tus reservas",
       "noReservations": "Todavía no tenés reservas.",
       "exploreCta": "Ver experiencias",
-      "logOut": "Cerrar sesión"
+      "logOut": "Cerrar sesión",
+      "statusPaid": "Pagada",
+      "statusPending": "Pendiente de pago",
+      "payNow": "Pagar ahora",
+      "returnPaidTitle": "¡Pago recibido!",
+      "returnPaidBody": "Tu reserva está confirmada. Tu guía se va a poner en contacto para coordinar los detalles.",
+      "returnPendingTitle": "Estamos confirmando tu pago",
+      "returnPendingBody": "Puede tardar unos segundos. Recargá esta página en un momento; si ya pagaste, tu reserva se confirmará sola."
     },
     "bookingGate": {
       "title": "Iniciá sesión para reservar",
@@ -173,7 +178,7 @@
         },
         {
           "heading": "Cómo funcionan las reservas",
-          "body": "Cuando completás el formulario de reserva, estás enviando una solicitud, no una confirmación automática. El guía o el equipo de Nahtivo se va a poner en contacto con vos (por correo, teléfono o WhatsApp) para confirmar disponibilidad y coordinar el pago. Por ahora, el pago se coordina directamente con el guía y no se procesa dentro del sitio."
+          "body": "Al completar el formulario de reserva se crea una reserva pendiente y te llevamos a la página de pago segura de Wompi (Banco Agrícola) para pagar el total con tarjeta. La reserva queda confirmada cuando recibimos el pago; después de eso, el guía o el equipo de Nahtivo se pone en contacto con vos (por correo, teléfono o WhatsApp) para coordinar los detalles. Nahtivo no almacena los datos de tu tarjeta."
         },
         {
           "heading": "Cancelaciones y cambios",

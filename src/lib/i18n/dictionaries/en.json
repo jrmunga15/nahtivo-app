@@ -68,12 +68,8 @@
     "notesLabel": "Notes (optional)",
     "notesPlaceholder": "Allergies, restrictions, anything we should know...",
     "totalLabel": "Total",
-    "submit": "Confirm booking",
-    "submitting": "Sending...",
-    "successTitle": "Booking received!",
-    "successMessage": "Save this code. Your guide will reach out to confirm the details.",
-    "confirmationCode": "Confirmation code",
-    "newBooking": "Make another booking",
+    "submit": "Continue to payment",
+    "submitting": "Redirecting to payment...",
     "errors": {
       "required": "This field is required",
       "invalidEmail": "Enter a valid email",
@@ -81,8 +77,10 @@
       "invalidDate": "Choose a date starting tomorrow",
       "maxPeople": "Maximum {max} people for this experience",
       "minPeople": "Minimum 1 person",
-      "generic": "Something went wrong. Please try again."
-    }
+      "generic": "Something went wrong. Please try again.",
+      "paymentUnavailable": "We couldn't open the payment right now. Please try again in a few minutes."
+    },
+    "payNote": "You pay securely by card on Wompi (Banco Agrícola). Your reservation is confirmed once payment is received."
   },
   "account": {
     "signUp": {
@@ -132,7 +130,14 @@
       "reservationsTitle": "Your reservations",
       "noReservations": "You don't have any reservations yet.",
       "exploreCta": "See experiences",
-      "logOut": "Log out"
+      "logOut": "Log out",
+      "statusPaid": "Paid",
+      "statusPending": "Payment pending",
+      "payNow": "Pay now",
+      "returnPaidTitle": "Payment received!",
+      "returnPaidBody": "Your reservation is confirmed. Your guide will contact you to coordinate the details.",
+      "returnPendingTitle": "We're confirming your payment",
+      "returnPendingBody": "This can take a few seconds. Reload this page in a moment; if you already paid, your reservation will confirm itself."
     },
     "bookingGate": {
       "title": "Log in to book",
@@ -173,7 +178,7 @@
         },
         {
           "heading": "How bookings work",
-          "body": "When you complete the booking form, you're sending a request, not an automatic confirmation. The guide or the Nahtivo team will reach out (by email, phone, or WhatsApp) to confirm availability and arrange payment. For now, payment is coordinated directly with the guide and is not processed through the site."
+          "body": "Completing the booking form creates a pending reservation and takes you to Wompi's (Banco Agrícola) secure payment page to pay the total by card. The reservation is confirmed once we receive the payment; after that, the guide or the Nahtivo team will contact you (by email, phone, or WhatsApp) to coordinate the details. Nahtivo does not store your card details."
         },
         {
           "heading": "Cancellations and changes",

@@ -16,13 +16,20 @@ type Reservation = {
   confirmation_code: string;
   total_usd: number;
   created_at: string;
+  payment_status: "pending" | "paid";
+  payment_url: string | null;
 };
 
 export default async function AccountPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/cuenta">) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
+
+  const search = await searchParams;
+  const returnedCode =
+    typeof search.reserva === "string" ? search.reserva : undefined;
 
   const { supabase, user, profile } = await getCurrentUser();
   if (!user) redirect(`/${locale}/cuenta/ingresar`);
@@ -33,11 +40,15 @@ export default async function AccountPage({
   const { data: reservations } = await supabase
     .from("reservations")
     .select(
-      "id, experience_slug, reservation_date, people, confirmation_code, total_usd, created_at",
+      "id, experience_slug, reservation_date, people, confirmation_code, total_usd, created_at, payment_status, payment_url",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .returns<Reservation[]>();
+
+  const returnedReservation = returnedCode
+    ? reservations?.find((r) => r.confirmation_code === returnedCode)
+    : undefined;
 
   return (
     <AppShell locale={locale} dict={dict}>
@@ -56,6 +67,27 @@ export default async function AccountPage({
             </button>
           </form>
         </div>
+
+        {returnedReservation && (
+          <div
+            className={`mt-6 rounded-2xl border-2 p-5 ${
+              returnedReservation.payment_status === "paid"
+                ? "border-acento bg-acento/10"
+                : "border-sol bg-sol/10"
+            }`}
+          >
+            <p className="font-heading text-lg font-bold text-bosque">
+              {returnedReservation.payment_status === "paid"
+                ? t.returnPaidTitle
+                : t.returnPendingTitle}
+            </p>
+            <p className="mt-1 text-sm text-bosque/70">
+              {returnedReservation.payment_status === "paid"
+                ? t.returnPaidBody
+                : t.returnPendingBody}
+            </p>
+          </div>
+        )}
 
         <section className="mt-8">
           <h2 className="mb-3 font-heading text-lg font-bold text-bosque">
@@ -97,6 +129,25 @@ export default async function AccountPage({
                         {r.confirmation_code}
                       </p>
                       <p className="text-sm text-bosque/60">${r.total_usd}</p>
+                      <p
+                        className={`mt-1 text-xs font-bold ${
+                          r.payment_status === "paid"
+                            ? "text-verde"
+                            : "text-sol"
+                        }`}
+                      >
+                        {r.payment_status === "paid"
+                          ? t.statusPaid
+                          : t.statusPending}
+                      </p>
+                      {r.payment_status === "pending" && r.payment_url && (
+                        <a
+                          href={r.payment_url}
+                          className="mt-2 inline-block rounded-full bg-acento px-4 py-1.5 text-xs font-semibold text-bosque hover:opacity-90"
+                        >
+                          {t.payNow}
+                        </a>
+                      )}
                     </div>
                   </div>
                 );

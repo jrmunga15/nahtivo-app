@@ -169,6 +169,45 @@ create policy "Admins can delete subscribers" on subscribers
     )
   );
 
+-- ============================================================
+-- Pagos con Wompi (correr después de lo anterior)
+-- ============================================================
+-- Cada reserva nace "pending" y solo pasa a "paid" cuando el webhook de
+-- Wompi (verificado con firma HMAC) lo confirma. El webhook usa la
+-- service role key, que se salta RLS: nadie desde el navegador puede
+-- marcarse una reserva como pagada.
+
+alter table reservations
+add column if not exists payment_status text not null default 'pending',
+add column if not exists payment_url text,
+add column if not exists wompi_link_id bigint,
+add column if not exists wompi_transaction_id text,
+add column if not exists payment_is_real boolean,
+add column if not exists paid_at timestamptz;
+
+alter table reservations
+drop constraint if exists reservations_payment_status_check;
+
+alter table reservations
+add constraint reservations_payment_status_check
+check (payment_status in ('pending', 'paid'));
+
+create unique index if not exists reservations_confirmation_code_key
+on reservations (confirmation_code);
+
+-- Un turista solo puede crear reservas pendientes: sin esto podría
+-- insertar directamente una fila con payment_status = 'paid'.
+drop policy if exists "Users can insert own reservations" on reservations;
+
+create policy "Users can insert own reservations" on reservations
+  for insert to authenticated
+  with check (
+    auth.uid () = user_id
+    and payment_status = 'pending'
+    and paid_at is null
+    and wompi_transaction_id is null
+  );
+
 -- Por último, marcá tu propia cuenta de admin (la que usás para entrar a
 -- /admin) como administradora. Reemplazá el correo y corré esto una vez:
 --

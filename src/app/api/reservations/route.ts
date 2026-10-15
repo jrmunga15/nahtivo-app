@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getExperienceBySlug } from "@/data/experiences";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { createPaymentLink } from "@/lib/wompi";
 
 type ReservationErrors = Partial<
   Record<"date" | "people" | "fullName" | "phone", string>
@@ -80,10 +81,31 @@ export async function POST(request: Request) {
     .slice(2, 8)
     .toUpperCase()}`;
   const totalUSD = experience.priceUSD * peopleCount;
+  const reservationLocale = locale === "en" ? "en" : "es";
+  const origin = new URL(request.url).origin;
+
+  let paymentLink;
+  try {
+    paymentLink = await createPaymentLink({
+      reference: confirmationCode,
+      amountUSD: totalUSD,
+      productName: experience.title[reservationLocale],
+      description: `${peopleCount} × ${experience.title[reservationLocale]} — ${date}`,
+      redirectUrl: `${origin}/${reservationLocale}/cuenta?reserva=${confirmationCode}`,
+      webhookUrl: `${origin}/api/wompi/webhook`,
+      notifyEmails: process.env.WOMPI_NOTIFY_EMAILS,
+    });
+  } catch (error) {
+    console.error("Wompi payment link failed", error);
+    return NextResponse.json(
+      { ok: false, errors: {}, error: "payment_unavailable" },
+      { status: 502 },
+    );
+  }
 
   const { error: insertError } = await supabase.from("reservations").insert({
     experience_slug: experience.slug,
-    locale: typeof locale === "string" ? locale : null,
+    locale: reservationLocale,
     reservation_date: date,
     people: peopleCount,
     full_name: fullName,
@@ -93,6 +115,9 @@ export async function POST(request: Request) {
     confirmation_code: confirmationCode,
     total_usd: totalUSD,
     user_id: user.id,
+    payment_status: "pending",
+    payment_url: paymentLink.url,
+    wompi_link_id: paymentLink.linkId,
   });
 
   if (insertError) {
@@ -106,5 +131,6 @@ export async function POST(request: Request) {
     ok: true,
     confirmationCode,
     totalUSD,
+    paymentUrl: paymentLink.url,
   });
 }

@@ -14,6 +14,8 @@ type Reservation = {
   notes: string | null;
   confirmation_code: string;
   total_usd: number;
+  payment_status: "pending" | "paid";
+  payment_is_real: boolean | null;
 };
 
 type Subscriber = {
@@ -78,7 +80,7 @@ export default async function AdminPage() {
             Reservas ({reservations?.length ?? 0})
           </h2>
           <div className="overflow-x-auto rounded-xl border border-bosque/10 bg-white">
-            <table className="w-full min-w-[900px] text-left text-sm">
+            <table className="w-full min-w-[1000px] text-left text-sm">
               <thead className="bg-bosque/5 text-xs text-bosque/60 uppercase">
                 <tr>
                   <th className="px-4 py-3">Recibida</th>
@@ -90,6 +92,7 @@ export default async function AdminPage() {
                   <th className="px-4 py-3">Notas</th>
                   <th className="px-4 py-3">Código</th>
                   <th className="px-4 py-3">Total</th>
+                  <th className="px-4 py-3">Pago</th>
                   <th className="px-4 py-3"></th>
                 </tr>
               </thead>
@@ -121,6 +124,15 @@ export default async function AdminPage() {
                       <td className="px-4 py-3 font-semibold text-bosque">
                         ${r.total_usd}
                       </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {r.payment_status === "paid" ? (
+                          <span className="font-semibold text-verde">
+                            Pagada{r.payment_is_real ? "" : " (prueba)"}
+                          </span>
+                        ) : (
+                          <span className="text-bosque/50">Pendiente</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3">
                         <form action={deleteReservation}>
                           <input type="hidden" name="id" value={r.id} />
@@ -132,7 +144,7 @@ export default async function AdminPage() {
                 ) : (
                   <tr>
                     <td
-                      colSpan={10}
+                      colSpan={11}
                       className="px-4 py-8 text-center text-bosque/50"
                     >
                       Todavía no hay reservas.

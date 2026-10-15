@@ -15,11 +15,6 @@ type Account = {
   phone: string;
 };
 
-type Confirmation = {
-  code: string;
-  totalUSD: number;
-};
-
 const phonePattern = /^[0-9+()\s-]{7,}$/;
 
 function tomorrowISODate() {
@@ -51,7 +46,6 @@ export default function BookingForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [genericError, setGenericError] = useState<string | null>(null);
-  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 
   const errorMessage = (key: keyof FieldErrors) => {
     const code = errors[key];
@@ -101,58 +95,23 @@ export default function BookingForm({
       if (!res.ok || !data.ok) {
         setErrors(data.errors ?? {});
         if (!data.errors || Object.keys(data.errors).length === 0) {
-          setGenericError(t.errors.generic);
+          setGenericError(
+            data.error === "payment_unavailable"
+              ? t.errors.paymentUnavailable
+              : t.errors.generic,
+          );
         }
+        setSubmitting(false);
         return;
       }
 
-      setConfirmation({ code: data.confirmationCode, totalUSD: data.totalUSD });
+      // Keep the button disabled while the browser leaves for Wompi.
+      window.location.assign(data.paymentUrl);
     } catch {
       setGenericError(t.errors.generic);
-    } finally {
       setSubmitting(false);
     }
   };
-
-  const resetForm = () => {
-    setConfirmation(null);
-    setDate("");
-    setPeople(1);
-    setFullName(account.fullName);
-    setPhone(account.phone);
-    setNotes("");
-    setErrors({});
-  };
-
-  if (confirmation) {
-    return (
-      <div className="rounded-2xl border-2 border-acento bg-acento/10 p-6 text-center">
-        <p className="font-heading text-xl font-bold text-bosque">
-          {t.successTitle}
-        </p>
-        <p className="mt-2 text-bosque/70">{t.successMessage}</p>
-        <p className="mt-4 text-xs font-bold uppercase tracking-wide text-bosque/50">
-          {t.confirmationCode}
-        </p>
-        <p className="font-heading text-2xl font-extrabold text-verde">
-          {confirmation.code}
-        </p>
-        <p className="mt-2 text-bosque/70">
-          {t.totalLabel}:{" "}
-          <span className="font-semibold text-bosque">
-            ${confirmation.totalUSD}
-          </span>
-        </p>
-        <button
-          type="button"
-          onClick={resetForm}
-          className="mt-5 rounded-full border-2 border-verde px-5 py-2 text-sm font-semibold text-verde hover:bg-verde hover:text-white"
-        >
-          {t.newBooking}
-        </button>
-      </div>
-    );
-  }
 
   const inputClass =
     "w-full rounded-lg border border-bosque/20 px-3 py-2 text-sm text-bosque focus:border-verde focus:outline-none focus:ring-1 focus:ring-verde";
@@ -281,6 +240,7 @@ export default function BookingForm({
       >
         {submitting ? t.submitting : t.submit}
       </button>
+      <p className="mt-3 text-center text-xs text-bosque/50">{t.payNote}</p>
     </form>
   );
 }
