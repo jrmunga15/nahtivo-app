@@ -83,10 +83,12 @@ create table if not exists profiles (
 
 alter table profiles enable row level security;
 
+drop policy if exists "Users can view own profile" on profiles;
 create policy "Users can view own profile" on profiles
   for select to authenticated
   using (auth.uid () = id);
 
+drop policy if exists "Users can update own profile" on profiles;
 create policy "Users can update own profile" on profiles
   for update to authenticated
   using (auth.uid () = id);
@@ -124,6 +126,7 @@ drop policy if exists "Allow authenticated delete" on reservations;
 drop policy if exists "Allow authenticated read" on subscribers;
 drop policy if exists "Allow authenticated delete" on subscribers;
 
+drop policy if exists "Admins can read all reservations" on reservations;
 create policy "Admins can read all reservations" on reservations
   for select to authenticated
   using (
@@ -132,6 +135,7 @@ create policy "Admins can read all reservations" on reservations
     )
   );
 
+drop policy if exists "Admins can delete reservations" on reservations;
 create policy "Admins can delete reservations" on reservations
   for delete to authenticated
   using (
@@ -140,6 +144,7 @@ create policy "Admins can delete reservations" on reservations
     )
   );
 
+drop policy if exists "Users can read own reservations" on reservations;
 create policy "Users can read own reservations" on reservations
   for select to authenticated
   using (auth.uid () = user_id);
@@ -149,10 +154,12 @@ create policy "Users can read own reservations" on reservations
 -- anonymous one (nothing should insert a reservation without an account).
 drop policy if exists "Allow public inserts" on reservations;
 
+drop policy if exists "Users can insert own reservations" on reservations;
 create policy "Users can insert own reservations" on reservations
   for insert to authenticated
   with check (auth.uid () = user_id);
 
+drop policy if exists "Admins can read subscribers" on subscribers;
 create policy "Admins can read subscribers" on subscribers
   for select to authenticated
   using (
@@ -161,6 +168,7 @@ create policy "Admins can read subscribers" on subscribers
     )
   );
 
+drop policy if exists "Admins can delete subscribers" on subscribers;
 create policy "Admins can delete subscribers" on subscribers
   for delete to authenticated
   using (
