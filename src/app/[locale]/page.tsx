@@ -12,6 +12,8 @@ import SubscribeForm from "@/components/SubscribeForm";
 import ExperienceCard from "@/components/ExperienceCard";
 import { getSiteNavLinks } from "@/lib/navLinks";
 import { getCurrentUser } from "@/lib/account";
+import { isWaitlistMode } from "@/lib/siteMode";
+import WaitlistLanding from "@/components/WaitlistLanding";
 
 const featuredSlugs = [
   "sendero-el-imposible",
@@ -27,6 +29,10 @@ export default async function LandingPage({ params }: PageProps<"/[locale]">) {
 
   const dict = await getDictionary(locale);
   const t = dict.landing;
+
+  if (isWaitlistMode()) {
+    return <WaitlistLanding locale={locale} dict={dict} />;
+  }
 
   const { user } = await getCurrentUser();
   const accountLink = user

@@ -10,9 +10,11 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function SubscribeForm({
   dict,
   defaultInterest = "",
+  submitLabel,
 }: {
   dict: Dictionary;
   defaultInterest?: string;
+  submitLabel?: string;
 }) {
   const t = dict.landing.subscribe;
 
@@ -159,7 +161,7 @@ export default function SubscribeForm({
         disabled={submitting}
         className="mt-6 w-full rounded-full bg-acento px-6 py-3 font-semibold text-bosque transition-opacity hover:opacity-90 disabled:opacity-60"
       >
-        {submitting ? t.submitting : t.submit}
+        {submitting ? t.submitting : (submitLabel ?? t.submit)}
       </button>
     </form>
   );

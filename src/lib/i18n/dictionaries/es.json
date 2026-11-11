@@ -290,5 +290,11 @@
     "footer": {
       "location": "Ahuachapán, El Salvador"
     }
+  },
+  "waitlist": {
+    "eyebrow": "Próximamente",
+    "formTitle": "Unite a la waitlist",
+    "subtitle": "Estamos preparando Nahtivo: experiencias en Ahuachapán con guías locales certificados. Dejá tu correo y sé de los primeros en enterarte cuando abramos.",
+    "submit": "Unirme a la waitlist"
   }
 }

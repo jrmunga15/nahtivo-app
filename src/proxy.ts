@@ -1,7 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isWaitlistMode } from "@/lib/siteMode";
+
+const waitlistAllowedPages = /^(terminos|privacidad)(\/|$)/;
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (isWaitlistMode()) {
+    const localePage = pathname.match(/^\/(es|en)\/(.+)$/);
+    if (localePage && !waitlistAllowedPages.test(localePage[2])) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/${localePage[1]}`;
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+  }
+
   let response = NextResponse.next({ request });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -32,7 +47,6 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
   const isAdminPath = pathname.startsWith("/admin");
   const isLoginPage = pathname === "/admin/login";
 
