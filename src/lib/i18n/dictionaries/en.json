@@ -296,5 +296,11 @@
     "formTitle": "Join the waitlist",
     "subtitle": "We're getting Nahtivo ready: experiences in Ahuachapán with certified local guides. Leave your email and be among the first to know when we open.",
     "submit": "Join the waitlist"
+  },
+  "meta": {
+    "title": "Nahtivo — The destination, told by those who live it",
+    "description": "Experiences in Ahuachapán, El Salvador, led by local guides certified by Nahtivo.",
+    "waitlistDescription": "We're getting Nahtivo ready: experiences in Ahuachapán with certified local guides. Join the waitlist and be among the first to know.",
+    "ogLocale": "en_US"
   }
 }

@@ -15,6 +15,7 @@ const karla = Karla({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.nahtivo.com"),
   title: "Nahtivo — Experiencias turísticas con guías locales certificados",
   description:
     "Reservá experiencias turísticas en Ahuachapán, El Salvador, guiadas por guías locales certificados por Nahtivo.",
