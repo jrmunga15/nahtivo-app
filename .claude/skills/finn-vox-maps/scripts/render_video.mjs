@@ -65,7 +65,7 @@ const { srv, port } = await startStaticServer(rootDir);
 const browser = await puppeteer.launch({
   executablePath: findChrome(),
   headless: "new",
-  args: ["--no-sandbox","--disable-setuid-sandbox","--use-gl=angle","--use-angle=metal","--enable-webgl","--ignore-gpu-blocklist","--window-size=1920,1080"]
+  args: ["--no-sandbox","--disable-setuid-sandbox","--use-gl=angle",process.platform === "darwin" ? "--use-angle=metal" : "--use-angle=swiftshader","--enable-unsafe-swiftshader","--enable-webgl","--ignore-gpu-blocklist","--window-size=1920,1080"]
 });
 
 const page = await browser.newPage();
