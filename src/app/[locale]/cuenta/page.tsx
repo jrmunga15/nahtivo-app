@@ -5,9 +5,12 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/account";
 import AppShell from "@/components/AppShell";
 import ProfileForm from "@/components/account/ProfileForm";
+import { formatDay, formatTime } from "@/lib/dates";
+import { formatUSD } from "@/lib/money";
+import { paymentState, type PaymentFields } from "@/lib/reservations";
 import { signOutCustomer } from "@/lib/account-actions";
 
-type Reservation = {
+type Reservation = PaymentFields & {
   id: string;
   experience_slug: string;
   reservation_date: string;
@@ -15,7 +18,7 @@ type Reservation = {
   confirmation_code: string;
   total_usd: number;
   created_at: string;
-  payment_status: "pending" | "paid";
+  start_time: string | null;
   payment_url: string | null;
 };
 
@@ -39,7 +42,7 @@ export default async function AccountPage({
   const { data: reservations } = await supabase
     .from("reservations")
     .select(
-      "id, experience_slug, reservation_date, people, confirmation_code, total_usd, created_at, payment_status, payment_url",
+      "id, experience_slug, reservation_date, people, confirmation_code, total_usd, created_at, payment_status, payment_url, start_time, expires_at",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
@@ -117,6 +120,7 @@ export default async function AccountPage({
                 const experience = titles?.find(
                   (e) => e.slug === r.experience_slug,
                 );
+                const state = paymentState(r);
                 return (
                   <div
                     key={r.id}
@@ -129,27 +133,40 @@ export default async function AccountPage({
                           r.experience_slug}
                       </p>
                       <p className="text-sm text-bosque/60">
-                        {r.reservation_date} · {r.people}{" "}
-                        {dict.experience.people}
+                        <span className="inline-block first-letter:uppercase">
+                          {formatDay(r.reservation_date, locale)}
+                          {r.start_time &&
+                            `, ${formatTime(r.start_time, locale)}`}
+                        </span>{" "}
+                        · {r.people}{" "}
+                        {r.people === 1
+                          ? dict.experience.personUnit
+                          : dict.experience.people}
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold text-verde">
                         {r.confirmation_code}
                       </p>
-                      <p className="text-sm text-bosque/60">${r.total_usd}</p>
+                      <p className="text-sm text-bosque/60">
+                        {formatUSD(r.total_usd)}
+                      </p>
                       <p
                         className={`mt-1 text-xs font-bold ${
-                          r.payment_status === "paid"
-                            ? "text-verde"
-                            : "text-sol"
+                          state === "pending"
+                            ? "text-tronco"
+                            : state === "expired"
+                              ? "text-bosque/50"
+                              : "text-verde"
                         }`}
                       >
-                        {r.payment_status === "paid"
-                          ? t.statusPaid
-                          : t.statusPending}
+                        {state === "pending"
+                          ? t.statusPending
+                          : state === "expired"
+                            ? t.statusExpired
+                            : t.statusPaid}
                       </p>
-                      {r.payment_status === "pending" && r.payment_url && (
+                      {state === "pending" && r.payment_url && (
                         <a
                           href={r.payment_url}
                           className="mt-2 inline-block rounded-full bg-acento px-4 py-1.5 text-xs font-semibold text-bosque hover:opacity-90"

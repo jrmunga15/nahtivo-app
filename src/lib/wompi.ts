@@ -52,6 +52,11 @@ async function getAccessToken() {
   return cachedToken.value;
 }
 
+// El Salvador is UTC-6 all year. Written with its offset, the time is right
+// whether Wompi reads the offset or assumes local time.
+const toSalvadoranTime = (date: Date) =>
+  `${new Date(date.getTime() - 6 * 3_600_000).toISOString().slice(0, 19)}-06:00`;
+
 export type PaymentLink = {
   linkId: number;
   url: string;
@@ -66,6 +71,7 @@ export async function createPaymentLink({
   redirectUrl,
   webhookUrl,
   notifyEmails,
+  expiresAt,
 }: {
   reference: string;
   amountUSD: number;
@@ -74,6 +80,7 @@ export async function createPaymentLink({
   redirectUrl: string;
   webhookUrl: string;
   notifyEmails?: string;
+  expiresAt: Date;
 }): Promise<PaymentLink> {
   const token = await getAccessToken();
 
@@ -93,6 +100,11 @@ export async function createPaymentLink({
         urlWebhook: webhookUrl,
         ...(notifyEmails ? { emailsNotificacion: notifyEmails } : {}),
         notificarTransaccionCliente: true,
+      },
+      vigencia: {
+        // Starts a day early so a clock difference can't block the payment.
+        fechaInicio: toSalvadoranTime(new Date(Date.now() - 86_400_000)),
+        fechaFin: toSalvadoranTime(expiresAt),
       },
       limitesDeUso: { cantidadMaximaPagosExitosos: 1 },
     }),

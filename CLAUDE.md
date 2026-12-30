@@ -73,6 +73,12 @@ travelers find, book and pay for an experience with a local guide.
   `src/lib/catalog.ts`. RLS shows drafts to admins, so public lists must also
   filter by status. Guide phones and notes stay in `guide_contacts`, never in
   `guides`, which anyone can read.
+- **Bookings go through `book_departure()`** in `schema.sql`, called by the
+  server only. It locks the date so places can't be oversold, and holds them 30
+  minutes unpaid. Places taken are always counted from `reservations`, never
+  stored. A payment that arrives late is kept, and `/admin` flags the date.
+- **"Today" means El Salvador's today.** The server runs in UTC, so use
+  `src/lib/dates.ts`, and format dates on the server, not in client components.
 - **Database changes are manual.** `supabase/schema.sql` must stay safe to
   re-run, and Jose has to run it in the Supabase SQL Editor. Say so clearly
   whenever a change needs it.

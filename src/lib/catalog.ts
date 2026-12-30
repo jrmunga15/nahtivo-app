@@ -59,7 +59,15 @@ export type Guide = {
   specialties: LocalizedList;
 };
 
+export type Departure = {
+  id: string;
+  startsOn: string;
+  startTime: string;
+  spotsLeft: number;
+};
+
 export type Experience = {
+  id: string;
   slug: string;
   status: Status;
   categorySlug: string;
@@ -105,6 +113,7 @@ function toGuide(row: GuideRow): Guide {
 
 function toExperience(row: ExperienceRow & { guide: GuideRow }): Experience {
   return {
+    id: row.id,
     slug: row.slug,
     status: row.status,
     categorySlug: row.category_slug,
@@ -155,6 +164,27 @@ export async function getExperience(slug: string) {
     .maybeSingle<ExperienceRow & { guide: GuideRow }>();
   if (error) throw new Error(`Could not load experience: ${error.message}`);
   return data && toExperience(data);
+}
+
+// Open dates from tomorrow on, with the places left in each.
+export async function getDepartures(experienceId: string) {
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase.rpc("upcoming_departures", {
+    p_experience_id: experienceId,
+  });
+  if (error) throw new Error(`Could not load departures: ${error.message}`);
+  const rows = data as {
+    id: string;
+    starts_on: string;
+    start_time: string;
+    spots_left: number;
+  }[];
+  return rows.map((row): Departure => ({
+    id: row.id,
+    startsOn: row.starts_on,
+    startTime: row.start_time,
+    spotsLeft: row.spots_left,
+  }));
 }
 
 export async function getGuide(slug: string) {

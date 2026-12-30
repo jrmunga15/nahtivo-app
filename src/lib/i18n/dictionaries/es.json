@@ -72,13 +72,21 @@
       "required": "Este campo es obligatorio",
       "invalidEmail": "Ingresá un correo válido",
       "invalidPhone": "Ingresá un teléfono válido",
-      "invalidDate": "Elegí una fecha a partir de mañana",
-      "maxPeople": "Máximo {max} personas para esta experiencia",
+      "maxPeople": "Quedan {max} lugares en esa fecha",
       "minPeople": "Mínimo 1 persona",
       "generic": "Algo salió mal. Intentá de nuevo.",
-      "paymentUnavailable": "No pudimos abrir el pago en este momento. Intentá de nuevo en unos minutos."
+      "paymentUnavailable": "No pudimos abrir el pago en este momento. Intentá de nuevo en unos minutos.",
+      "chooseDate": "Elegí una fecha",
+      "spotsGone": "Esos lugares se acaban de ocupar. Revisá las fechas y elegí otra vez."
     },
-    "payNote": "Pagás de forma segura con tarjeta en Wompi (Banco Agrícola). Tu reserva se confirma al recibir el pago."
+    "payNote": "Te guardamos el lugar 30 minutos mientras pagás. Pagás de forma segura con tarjeta en Wompi (Banco Agrícola). Tu reserva se confirma al recibir el pago.",
+    "noDatesTitle": "Todavía no hay fechas",
+    "noDatesBody": "{guide} aún no abrió fechas para esta experiencia. Volvé a revisar pronto.",
+    "nextDates": "Próximas fechas",
+    "spotsLeft": "Quedan {count} lugares",
+    "oneSpotLeft": "Queda 1 lugar",
+    "soldOut": "Agotada",
+    "showAllDates": "Ver las {count} fechas"
   },
   "account": {
     "signUp": {
@@ -135,7 +143,8 @@
       "returnPaidTitle": "¡Pago recibido!",
       "returnPaidBody": "Tu reserva está confirmada. Tu guía se va a poner en contacto para coordinar los detalles.",
       "returnPendingTitle": "Estamos confirmando tu pago",
-      "returnPendingBody": "Puede tardar unos segundos. Recargá esta página en un momento; si ya pagaste, tu reserva se confirmará sola."
+      "returnPendingBody": "Puede tardar unos segundos. Recargá esta página en un momento; si ya pagaste, tu reserva se confirmará sola.",
+      "statusExpired": "Venció sin pagar"
     },
     "bookingGate": {
       "title": "Iniciá sesión para reservar",

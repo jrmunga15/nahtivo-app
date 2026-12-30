@@ -12,6 +12,11 @@ const failed: Record<string, string> = {
     "No se puede borrar: este guía tiene experiencias. Borralas o pasalas a otro guía primero.",
   "tiene-reservas":
     "No se puede borrar: ya tiene reservas. Podés ocultarla del sitio.",
+  "fecha-con-reservas":
+    "No se puede borrar: alguien ya intentó reservarla. Cerrala para que nadie más reserve.",
+  "no-guardado": "No se pudo guardar. Intentá de nuevo.",
+  lugares:
+    "No se guardó: los lugares van de 1 al máximo de personas de la experiencia.",
   "no-borrada": "No se pudo borrar. Intentá de nuevo.",
 };
 

@@ -72,13 +72,21 @@
       "required": "This field is required",
       "invalidEmail": "Enter a valid email",
       "invalidPhone": "Enter a valid phone number",
-      "invalidDate": "Choose a date starting tomorrow",
-      "maxPeople": "Maximum {max} people for this experience",
+      "maxPeople": "Only {max} spots left on that date",
       "minPeople": "Minimum 1 person",
       "generic": "Something went wrong. Please try again.",
-      "paymentUnavailable": "We couldn't open the payment right now. Please try again in a few minutes."
+      "paymentUnavailable": "We couldn't open the payment right now. Please try again in a few minutes.",
+      "chooseDate": "Choose a date",
+      "spotsGone": "Those spots were just taken. Check the dates and choose again."
     },
-    "payNote": "You pay securely by card on Wompi (Banco Agrícola). Your reservation is confirmed once payment is received."
+    "payNote": "We'll hold your spot for 30 minutes while you pay. You pay securely by card on Wompi (Banco Agrícola). Your reservation is confirmed once payment is received.",
+    "noDatesTitle": "No dates yet",
+    "noDatesBody": "{guide} hasn't opened dates for this experience yet. Check back soon.",
+    "nextDates": "Upcoming dates",
+    "spotsLeft": "{count} spots left",
+    "oneSpotLeft": "1 spot left",
+    "soldOut": "Sold out",
+    "showAllDates": "See all {count} dates"
   },
   "account": {
     "signUp": {
@@ -135,7 +143,8 @@
       "returnPaidTitle": "Payment received!",
       "returnPaidBody": "Your reservation is confirmed. Your guide will contact you to coordinate the details.",
       "returnPendingTitle": "We're confirming your payment",
-      "returnPendingBody": "This can take a few seconds. Reload this page in a moment; if you already paid, your reservation will confirm itself."
+      "returnPendingBody": "This can take a few seconds. Reload this page in a moment; if you already paid, your reservation will confirm itself.",
+      "statusExpired": "Expired, not paid"
     },
     "bookingGate": {
       "title": "Log in to book",

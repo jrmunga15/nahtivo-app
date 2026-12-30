@@ -1,6 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import DateSummary, { type BookableDate } from "./DateSummary";
 import { formatUSD, totalUSD } from "@/lib/money";
 import type { Experience } from "@/lib/catalog";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -18,27 +20,30 @@ type Account = {
 
 const phonePattern = /^[0-9+()\s-]{7,}$/;
 
-function tomorrowISODate() {
-  const date = new Date();
-  date.setDate(date.getDate() + 1);
-  return date.toISOString().slice(0, 10);
-}
+const DATES_SHOWN = 5;
 
 export default function BookingForm({
   experience,
   locale,
   dict,
+  dates,
   account,
 }: {
   experience: Experience;
   locale: Locale;
   dict: Dictionary;
+  dates: BookableDate[];
   account: Account;
 }) {
   const t = dict.booking;
-  const minDate = tomorrowISODate();
+  const router = useRouter();
 
-  const [date, setDate] = useState("");
+  const [departureId, setDepartureId] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  // Looked up on every render, so it follows the dates after a refresh.
+  const date = dates.find((d) => d.id === departureId && d.spotsLeft > 0);
+  const maxPeople = date?.spotsLeft ?? experience.groupSizeMax;
+
   const [people, setPeople] = useState(1);
   const [fullName, setFullName] = useState(account.fullName);
   const [phone, setPhone] = useState(account.phone);
@@ -52,15 +57,15 @@ export default function BookingForm({
     const code = errors[key];
     if (!code) return null;
     const message = t.errors[code as keyof typeof t.errors] ?? t.errors.generic;
-    return message.replace("{max}", String(experience.groupSizeMax));
+    return message.replace("{max}", String(maxPeople));
   };
 
   const validate = (): FieldErrors => {
     const next: FieldErrors = {};
 
-    if (!date || date < minDate) next.date = "invalidDate";
+    if (!date) next.date = "chooseDate";
     if (!Number.isInteger(people) || people < 1) next.people = "minPeople";
-    else if (people > experience.groupSizeMax) next.people = "maxPeople";
+    else if (people > maxPeople) next.people = "maxPeople";
     if (fullName.trim().length === 0) next.fullName = "required";
     if (!phonePattern.test(phone)) next.phone = "invalidPhone";
 
@@ -83,7 +88,7 @@ export default function BookingForm({
         body: JSON.stringify({
           experienceSlug: experience.slug,
           locale,
-          date,
+          departureId,
           people,
           fullName,
           phone,
@@ -99,9 +104,13 @@ export default function BookingForm({
           setGenericError(
             data.error === "payment_unavailable"
               ? t.errors.paymentUnavailable
-              : t.errors.generic,
+              : res.status === 409
+                ? t.errors.spotsGone
+                : t.errors.generic,
           );
         }
+        // Someone else got there first: show the places that are left now.
+        if (res.status === 409) router.refresh();
         setSubmitting(false);
         return;
       }
@@ -122,28 +131,51 @@ export default function BookingForm({
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="rounded-2xl border border-bosque/10 bg-white p-6"
     >
       <p className="font-heading text-xl font-bold text-bosque">{t.title}</p>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className={labelClass} htmlFor="booking-date">
-            {t.dateLabel}
-          </label>
-          <input
-            id="booking-date"
-            type="date"
-            min={minDate}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className={inputClass}
-          />
-          {errorMessage("date") && (
-            <p className={errorClass}>{errorMessage("date")}</p>
-          )}
+      <fieldset className="mt-5">
+        <legend className={labelClass}>{t.dateLabel}</legend>
+        <div className="space-y-2">
+          {dates.slice(0, showAll ? undefined : DATES_SHOWN).map((option) => (
+            <label
+              key={option.id}
+              className={`flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm has-focus-visible:ring-2 has-focus-visible:ring-verde ${
+                option.id === date?.id
+                  ? "border-verde bg-verde/5"
+                  : "border-bosque/20"
+              } ${option.spotsLeft === 0 ? "opacity-60" : "cursor-pointer hover:border-verde"}`}
+            >
+              <input
+                type="radio"
+                name="departure"
+                value={option.id}
+                checked={option.id === date?.id}
+                disabled={option.spotsLeft === 0}
+                onChange={() => setDepartureId(option.id)}
+                className="h-4 w-4 shrink-0 accent-verde"
+              />
+              <DateSummary date={option} dict={dict} />
+            </label>
+          ))}
         </div>
+        {dates.length > DATES_SHOWN && !showAll && (
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="mt-2 py-2 text-sm font-semibold text-rios hover:underline"
+          >
+            {t.showAllDates.replace("{count}", String(dates.length))}
+          </button>
+        )}
+        {errorMessage("date") && (
+          <p className={errorClass}>{errorMessage("date")}</p>
+        )}
+      </fieldset>
 
+      <div className="mt-4">
         <div>
           <label className={labelClass} htmlFor="booking-people">
             {t.peopleLabel}
@@ -152,7 +184,7 @@ export default function BookingForm({
             id="booking-people"
             type="number"
             min={1}
-            max={experience.groupSizeMax}
+            max={maxPeople}
             value={people}
             onChange={(e) => setPeople(Number(e.target.value))}
             className={inputClass}

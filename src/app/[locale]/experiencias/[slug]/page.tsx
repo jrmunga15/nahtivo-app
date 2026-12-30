@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCategory, getTownName } from "@/data/catalog";
-import { getExperience, isPublic } from "@/lib/catalog";
+import { getDepartures, getExperience, isPublic } from "@/lib/catalog";
+import { formatDay, formatTime } from "@/lib/dates";
 import { formatUSD } from "@/lib/money";
 import { brandColorClasses } from "@/lib/colors";
 import GuideHighlight from "@/components/GuideHighlight";
 import BookingForm from "@/components/BookingForm";
+import DateSummary from "@/components/DateSummary";
 import DraftNotice from "@/components/DraftNotice";
 import AppShell from "@/components/AppShell";
 import ExperienceCardActions from "@/components/ExperienceCardActions";
@@ -29,7 +31,18 @@ export default async function ExperiencePage({
   const dict = await getDictionary(locale);
   const color = brandColorClasses[category.color];
   const detailPath = `/${locale}/experiencias/${experience.slug}`;
-  const { user, profile } = await getCurrentUser();
+  const [{ user, profile }, departures] = await Promise.all([
+    getCurrentUser(),
+    getDepartures(experience.id),
+  ]);
+  // Formatted here, not in the form: browsers print dates slightly
+  // differently from the server, which breaks hydration.
+  const dates = departures.map((departure) => ({
+    id: departure.id,
+    day: formatDay(departure.startsOn, locale),
+    time: formatTime(departure.startTime, locale),
+    spotsLeft: departure.spotsLeft,
+  }));
 
   const stats = [
     {
@@ -199,11 +212,24 @@ export default async function ExperiencePage({
             </div>
 
             <div className="mt-4">
-              {isDraft ? null : user ? (
+              {isDraft ? null : dates.length === 0 ? (
+                <div className="rounded-2xl border border-bosque/10 bg-white p-6">
+                  <p className="font-heading text-lg font-bold text-bosque">
+                    {dict.booking.noDatesTitle}
+                  </p>
+                  <p className="mt-2 text-sm text-bosque/70">
+                    {dict.booking.noDatesBody.replace(
+                      "{guide}",
+                      experience.guide.name,
+                    )}
+                  </p>
+                </div>
+              ) : user ? (
                 <BookingForm
                   experience={experience}
                   locale={locale}
                   dict={dict}
+                  dates={dates}
                   account={{
                     email: user.email ?? "",
                     fullName: profile?.full_name ?? "",
@@ -212,6 +238,18 @@ export default async function ExperiencePage({
                 />
               ) : (
                 <div className="rounded-2xl border border-bosque/10 bg-white p-6 text-center">
+                  <div className="mb-6 text-left">
+                    <p className="mb-2 font-heading font-bold text-bosque">
+                      {dict.booking.nextDates}
+                    </p>
+                    <ul className="divide-y divide-bosque/10">
+                      {dates.slice(0, 3).map((date) => (
+                        <li key={date.id} className="py-2 text-sm">
+                          <DateSummary date={date} dict={dict} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                   <p className="font-heading text-lg font-bold text-bosque">
                     {dict.account.bookingGate.title}
                   </p>

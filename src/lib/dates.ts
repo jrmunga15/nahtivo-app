@@ -1,0 +1,29 @@
+import type { Locale } from "@/lib/i18n/config";
+
+const languageTags: Record<Locale, string> = { es: "es-SV", en: "en-US" };
+
+// The server runs in UTC, where it is already tomorrow during a Salvadoran
+// evening, so "today" must always be asked for in local time.
+export const todayInElSalvador = () =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/El_Salvador",
+  }).format(new Date());
+
+// Dates and times from the calendar are already local: read them as UTC and
+// print them as UTC so nothing shifts them.
+export function formatDay(day: string, locale: Locale) {
+  return new Intl.DateTimeFormat(languageTags[locale], {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+export function formatTime(time: string, locale: Locale) {
+  return new Intl.DateTimeFormat(languageTags[locale], {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(new Date(`1970-01-01T${time}Z`));
+}

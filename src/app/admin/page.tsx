@@ -1,9 +1,16 @@
 import { requireAdmin } from "@/lib/admin";
+import { formatTime } from "@/lib/dates";
+import { formatUSD } from "@/lib/money";
+import {
+  paymentLabels,
+  paymentState,
+  type PaymentFields,
+} from "@/lib/reservations";
 import { deleteReservation, deleteSubscriber } from "./actions";
 import AdminShell from "@/components/admin/AdminShell";
 import DeleteButton from "@/components/admin/DeleteButton";
 
-type Reservation = {
+type Reservation = PaymentFields & {
   id: string;
   created_at: string;
   experience_slug: string;
@@ -15,8 +22,7 @@ type Reservation = {
   notes: string | null;
   confirmation_code: string;
   total_usd: number;
-  payment_status: "pending" | "paid";
-  payment_is_real: boolean | null;
+  start_time: string | null;
 };
 
 type Subscriber = {
@@ -38,6 +44,7 @@ function formatDate(value: string) {
   return new Date(value).toLocaleString("es-SV", {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: "America/El_Salvador",
   });
 }
 
@@ -94,6 +101,9 @@ export default async function AdminPage() {
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-bosque/70">
                       {r.reservation_date}
+                      {r.start_time && (
+                        <div>{formatTime(r.start_time, "es")}</div>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-bosque/70">{r.people}</td>
                     <td className="px-4 py-3 text-bosque">{r.full_name}</td>
@@ -108,16 +118,18 @@ export default async function AdminPage() {
                       {r.confirmation_code}
                     </td>
                     <td className="px-4 py-3 font-semibold text-bosque">
-                      ${r.total_usd}
+                      {formatUSD(r.total_usd)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {r.payment_status === "paid" ? (
-                        <span className="font-semibold text-verde">
-                          Pagada{r.payment_is_real ? "" : " (prueba)"}
-                        </span>
-                      ) : (
-                        <span className="text-bosque/50">Pendiente</span>
-                      )}
+                      <span
+                        className={
+                          r.payment_status === "paid"
+                            ? "font-semibold text-verde"
+                            : "text-bosque/50"
+                        }
+                      >
+                        {paymentLabels[paymentState(r)]}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <form action={deleteReservation}>

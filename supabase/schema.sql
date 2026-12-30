@@ -367,6 +367,169 @@ create policy "Admins manage photos" on storage.objects
   using (bucket_id = 'photos' and public.is_admin ())
   with check (bucket_id = 'photos' and public.is_admin ());
 
+-- ============================================================
+-- Calendario: fechas con lugares limitados (correr después de lo anterior)
+-- ============================================================
+-- Una "departure" es una salida: una experiencia, un día, una hora y cuántos
+-- lugares tiene. Los lugares ocupados se cuentan siempre desde reservations,
+-- así nunca hay dos números que se contradigan.
+
+create table if not exists departures (
+  id uuid primary key default gen_random_uuid(),
+  experience_id uuid not null references experiences (id) on delete cascade,
+  starts_on date not null,
+  start_time time not null,
+  capacity integer not null check (capacity between 1 and 100),
+  status text not null default 'open' check (status in ('open', 'closed')),
+  created_at timestamptz not null default now(),
+  unique (experience_id, starts_on, start_time)
+);
+
+alter table reservations
+add column if not exists departure_id uuid references departures (id) on delete restrict,
+add column if not exists start_time time,
+-- Mientras no se paga, el lugar se guarda solo hasta esta hora.
+add column if not exists expires_at timestamptz;
+
+create index if not exists reservations_departure_id_idx
+on reservations (departure_id);
+
+alter table departures enable row level security;
+
+-- El público no lee esta tabla: usa upcoming_departures(), más abajo.
+revoke all on departures from anon, authenticated;
+grant select, insert, update, delete on departures to authenticated;
+grant all on departures to service_role;
+
+drop policy if exists "Admins manage departures" on departures;
+create policy "Admins manage departures" on departures
+  for all to authenticated
+  using (public.is_admin ())
+  with check (public.is_admin ());
+
+-- Ocupan lugar: las pagadas, y las pendientes que todavía no vencen.
+create or replace function public.spots_taken (p_departure_id uuid)
+returns integer
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(sum(people), 0)::integer
+  from public.reservations
+  where departure_id = p_departure_id
+    and (payment_status = 'paid' or expires_at > now());
+$$;
+
+-- Lo único que ve el público: fechas abiertas desde mañana y cuántos lugares
+-- quedan, sin nada sobre quién reservó.
+create or replace function public.upcoming_departures (p_experience_id uuid)
+returns table (id uuid, starts_on date, start_time time, spots_left integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select d.id, d.starts_on, d.start_time,
+    greatest(d.capacity - public.spots_taken (d.id), 0)
+  from public.departures d
+  join public.experiences e on e.id = d.experience_id
+  join public.guides g on g.id = e.guide_id
+  where d.experience_id = p_experience_id
+    and d.status = 'open'
+    and d.starts_on > (now() at time zone 'America/El_Salvador')::date
+    and e.status = 'published'
+    and g.status = 'published'
+  order by d.starts_on, d.start_time;
+$$;
+
+-- Guarda lugares por 30 minutos mientras la persona paga. "for update" pone
+-- en fila a quienes reservan la misma salida al mismo tiempo: el segundo
+-- espera y ve los lugares que de verdad quedan.
+create or replace function public.book_departure (
+  p_departure_id uuid,
+  p_experience_id uuid,
+  p_user_id uuid,
+  p_people integer,
+  p_full_name text,
+  p_email text,
+  p_phone text,
+  p_notes text,
+  p_locale text,
+  p_confirmation_code text,
+  p_total_usd numeric
+)
+returns table (reservation_id uuid, hold_expires_at timestamptz)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  d public.departures;
+  v_slug text;
+  v_id uuid;
+  v_expires timestamptz := now() + interval '30 minutes';
+begin
+  select * into d from public.departures
+  where id = p_departure_id
+    and experience_id = p_experience_id
+  for update;
+
+  if d.id is null
+    or d.status <> 'open'
+    or d.starts_on <= (now() at time zone 'America/El_Salvador')::date
+  then
+    raise exception 'departure_unavailable';
+  end if;
+
+  if p_people is null or p_people < 1 then
+    raise exception 'invalid_people';
+  end if;
+
+  -- Si la misma persona vuelve a empezar, su intento anterior no le quita
+  -- lugar al nuevo.
+  update public.reservations set expires_at = now()
+  where departure_id = d.id
+    and user_id = p_user_id
+    and payment_status = 'pending'
+    and expires_at > now();
+
+  if public.spots_taken (d.id) + p_people > d.capacity then
+    raise exception 'not_enough_spots';
+  end if;
+
+  select slug into v_slug from public.experiences where id = d.experience_id;
+
+  insert into public.reservations (
+    departure_id, experience_slug, reservation_date, start_time, people,
+    full_name, email, phone, notes, locale, confirmation_code, total_usd,
+    user_id, expires_at
+  ) values (
+    d.id, v_slug, d.starts_on, d.start_time, p_people,
+    p_full_name, p_email, p_phone, p_notes, p_locale, p_confirmation_code,
+    p_total_usd, p_user_id, v_expires
+  ) returning id into v_id;
+
+  return query select v_id, v_expires;
+end;
+$$;
+
+revoke execute on function public.spots_taken (uuid) from public, anon, authenticated;
+revoke execute on function public.upcoming_departures (uuid) from public;
+grant execute on function public.upcoming_departures (uuid) to anon, authenticated, service_role;
+revoke execute on function public.book_departure (
+  uuid, uuid, uuid, integer, text, text, text, text, text, text, numeric
+) from public, anon, authenticated;
+grant execute on function public.book_departure (
+  uuid, uuid, uuid, integer, text, text, text, text, text, text, numeric
+) to service_role;
+
+-- Desde ahora solo el servidor crea reservas, con book_departure(). Así nadie
+-- puede saltarse el límite de lugares ni poner su propio precio.
+drop policy if exists "Users can insert own reservations" on reservations;
+revoke insert, update, truncate on reservations from anon, authenticated;
+
 -- Por último, marcá tu propia cuenta de admin (la que usás para entrar a
 -- /admin) como administradora. Reemplazá el correo y corré esto una vez:
 --
