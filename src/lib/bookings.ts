@@ -1,9 +1,10 @@
+import type { Locale } from "@/lib/i18n/config";
 import type { PaymentFields } from "@/lib/reservations";
 import { formatWhen, guideShareUSD, money } from "@/lib/policy";
 
 // Everything the panel and the emails need to know about one reservation.
 export const BOOKING_SELECT =
-  "*, departure:departures(experience:experiences(title_es, title_en, meeting_point_es, meeting_point_en, guide:guides(name, contact:guide_contacts(phone))))";
+  "*, departure:departures(experience:experiences(slug, duration_hours, title_es, title_en, meeting_point_es, meeting_point_en, guide:guides(name, contact:guide_contacts(phone))))";
 
 export type Booking = PaymentFields & {
   id: string;
@@ -18,6 +19,8 @@ export type Booking = PaymentFields & {
   notes: string | null;
   locale: string | null;
   confirmation_code: string;
+  access_key: string | null;
+  payment_url: string | null;
   total_usd: number;
   commission_usd: number | null;
   free_cancel_until: string | null;
@@ -27,6 +30,8 @@ export type Booking = PaymentFields & {
   guide_paid_at: string | null;
   departure: {
     experience: {
+      slug: string;
+      duration_hours: number | null;
       title_es: string;
       title_en: string | null;
       meeting_point_es: string | null;
@@ -38,6 +43,19 @@ export type Booking = PaymentFields & {
 
 export const bookingTitle = (b: Booking) =>
   b.departure?.experience.title_es ?? b.experience_slug;
+
+// What the traveler sees, in their language.
+export function bookingText(b: Booking, locale: Locale) {
+  const experience = b.departure?.experience;
+  return {
+    title: (locale === "en" && experience?.title_en) || bookingTitle(b),
+    meetingPoint:
+      (locale === "en" && experience?.meeting_point_en) ||
+      experience?.meeting_point_es ||
+      null,
+    guide: experience?.guide.name ?? "Nahtivo",
+  };
+}
 
 // Opens WhatsApp with the message already written for the guide.
 export function guideWhatsAppUrl(b: Booking) {

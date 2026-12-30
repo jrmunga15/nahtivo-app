@@ -3,6 +3,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import {
   BOOKING_SELECT,
+  bookingText,
   bookingTitle,
   guideWhatsAppUrl,
   type Booking,
@@ -14,12 +15,18 @@ import {
   guideShareUSD,
   money,
 } from "@/lib/policy";
+import { formatDay, todayInElSalvador } from "@/lib/dates";
+import { bookingPath } from "@/lib/private-booking";
 import { whatsAppUrl } from "@/lib/social";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 
 export type BookingEvent = "paid" | "cancelled" | "refunded";
 
 const SITE_URL = "https://www.nahtivo.com";
+
+const bookingUrl = (b: Booking, locale: Locale) =>
+  SITE_URL +
+  (b.access_key ? bookingPath(locale, b.access_key) : `/${locale}/cuenta`);
 
 // Call it inside after(): it runs once the response is out, and only logs if
 // something goes wrong.
@@ -44,13 +51,7 @@ async function sendToTraveler(b: Booking, event: BookingEvent) {
   const locale: Locale = b.locale === "en" ? "en" : "es";
   const dict = await getDictionary(locale);
   const t = dict.emails;
-  const experience = b.departure?.experience;
-  const title =
-    (locale === "en" && experience?.title_en) || bookingTitle(b);
-  const meetingPoint =
-    (locale === "en" && experience?.meeting_point_en) ||
-    experience?.meeting_point_es;
-  const guide = experience?.guide.name ?? "Nahtivo";
+  const { title, meetingPoint, guide } = bookingText(b, locale);
   const refund = Number(b.refund_usd ?? 0);
 
   const fill = (text: string) =>
@@ -99,11 +100,57 @@ async function sendToTraveler(b: Booking, event: BookingEvent) {
       rows,
       outro: copy.outro && fill(copy.outro),
       buttons: [
-        { label: t.account, href: `${SITE_URL}/${locale}/cuenta` },
+        { label: t.account, href: bookingUrl(b, locale) },
         { label: t.help, href: whatsAppUrl },
       ],
     }),
   });
+}
+
+// For someone who lost their link. Also for use inside after().
+export async function sendBookingLinks(email: string, locale: Locale) {
+  try {
+    const { data } = await getSupabaseAdminClient()
+      .from("reservations")
+      .select(BOOKING_SELECT)
+      .eq("email", email)
+      .eq("payment_status", "paid")
+      .not("access_key", "is", null)
+      .gte("reservation_date", todayInElSalvador())
+      .order("reservation_date")
+      .limit(10)
+      .returns<Booking[]>()
+      .throwOnError();
+    if (!data?.length) return;
+
+    const { emails } = await getDictionary(locale);
+    const t = emails.links;
+    await sendEmail({
+      to: [email],
+      key: `links/${data[0].id}/${Date.now()}`,
+      subject: t.subject,
+      ...renderEmail({
+        title: t.title,
+        intro: t.intro,
+        rows: data.map((b) => [
+          formatWhen(b.reservation_date, b.start_time, locale),
+          bookingText(b, locale).title,
+        ]),
+        buttons: [
+          ...data.map((b) => ({
+            label:
+              data.length === 1
+                ? emails.account
+                : `${bookingText(b, locale).title}, ${formatDay(b.reservation_date, locale)}`,
+            href: bookingUrl(b, locale),
+          })),
+          { label: emails.help, href: whatsAppUrl },
+        ],
+      }),
+    });
+  } catch (error) {
+    console.error("Booking links email failed", error);
+  }
 }
 
 // To Jose, always in Spanish.

@@ -104,17 +104,17 @@ for admins, so send screenshots.
   server only. It locks the date so places can't be oversold, and holds them 30
   minutes unpaid. Places taken are always counted from `reservations`, never
   stored. A payment that arrives late is kept, and `/admin` flags the date.
+- **An account is optional to book.** `reservations.access_key` opens the
+  booking at `/reserva?clave=…`: treat it like a password. Bookings join an
+  account once its email is proven. Limit public actions with `allowAttempt`.
 - **"Today" means El Salvador's today.** The server runs in UTC, so use
   `src/lib/dates.ts`, and format dates on the server, not in client components.
 - **Database changes are manual.** `supabase/schema.sql` must stay safe to
-  re-run, and Jose has to run it in the Supabase SQL Editor. Say so clearly
-  whenever a change needs it.
-- **Free Supabase projects pause after about a week without database activity**,
-  and sign-ups fail while paused. The daily cron in `vercel.json` calls
-  `/api/keep-alive` to prevent that; page visits alone don't count.
-- **Analytics:** Vercel Web Analytics runs on `[locale]` pages, not `/admin`.
-  `SiteAnalytics.tsx` strips every query parameter except `utm_*`, because URLs
-  can carry reservation and sign-in codes. Tag campaign links with `utm_source`.
+  re-run. Tell Jose clearly when he has to run it in Supabase's SQL Editor.
+- **Free Supabase projects pause without weekly database activity**, and then
+  sign-ups fail. The daily cron calls `/api/keep-alive` to prevent it.
+- **Analytics** runs on `[locale]` pages only. `SiteAnalytics.tsx` strips every
+  query parameter except `utm_*`: put private codes there, never in the path.
 - **Signed in does not mean admin.** Customers are Supabase users too. Admin
   access needs `profiles.is_admin`, enforced in both `proxy.ts` and the
   database's row-level security (RLS) policies.
@@ -127,8 +127,8 @@ for admins, so send screenshots.
   of the price; travelers cancel with a full refund until 48 hours before. Each
   reservation stores its own copy, so a change never rewrites old promises.
   Refunds are made by hand in Wompi's panel, then marked in `/admin`.
-- **An email must never break a booking:** send with `after()`. The state of
-  the database, Wompi and Resend keys shows in `/admin/conexiones`.
+- **An email must never break a booking:** send with `after()`. `/admin/conexiones`
+  shows the state of the database, Wompi and Resend keys.
 - **Environment variables** live in Vercel and `.env.local`, never in git:
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `WOMPI_APP_ID`, `WOMPI_API_SECRET`,

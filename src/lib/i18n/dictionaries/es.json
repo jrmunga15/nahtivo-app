@@ -66,34 +66,46 @@
   "booking": {
     "title": "Reservá tu lugar",
     "dateLabel": "Fecha",
-    "peopleLabel": "Número de personas",
+    "peopleLabel": "¿Cuántos van?",
     "fullNameLabel": "Nombre completo",
     "emailLabel": "Correo electrónico",
     "phoneLabel": "Teléfono",
     "notesLabel": "Notas (opcional)",
-    "notesPlaceholder": "Alergias, restricciones, algo que debamos saber...",
+    "notesPlaceholder": "Alergias, algo que debamos saber",
     "totalLabel": "Total",
     "submit": "Continuar al pago",
     "submitting": "Redirigiendo al pago...",
     "errors": {
-      "required": "Este campo es obligatorio",
-      "invalidEmail": "Ingresá un correo válido",
-      "invalidPhone": "Ingresá un teléfono válido",
+      "required": "Falta llenar este campo.",
+      "invalidEmail": "Este correo no parece completo. Revisalo.",
+      "invalidPhone": "Escribí un teléfono con al menos 7 números.",
       "maxPeople": "{spots} en esa fecha",
       "minPeople": "Mínimo 1 persona",
       "generic": "Algo salió mal. Intentá de nuevo.",
       "paymentUnavailable": "No pudimos abrir el pago en este momento. Intentá de nuevo en unos minutos.",
-      "chooseDate": "Elegí una fecha",
-      "spotsGone": "Esos lugares se acaban de ocupar. Revisá las fechas y elegí otra vez."
+      "chooseDate": "Elegí una fecha.",
+      "spotsGone": "Esos lugares se acaban de ocupar. Revisá las fechas y elegí otra vez.",
+      "emailEnding": "A este correo le falta el final, como “.com”.",
+      "tooManyAttempts": "Empezaste varias reservas seguidas sin pagarlas. Ingresá a tu cuenta para seguir, o escribinos por WhatsApp."
     },
-    "payNote": "Te guardamos el lugar 30 minutos mientras pagás. Pagás de forma segura con tarjeta en Wompi (Banco Agrícola). Tu reserva se confirma al recibir el pago.",
+    "payNote": "Te guardamos los lugares 30 minutos. Pagás con tarjeta en Wompi (Banco Agrícola).",
     "noDatesTitle": "Todavía no hay fechas",
     "noDatesBody": "{guide} aún no abrió fechas para esta experiencia. Volvé a revisar pronto.",
-    "nextDates": "Próximas fechas",
     "spotsLeft": "Quedan {count} lugares",
     "oneSpotLeft": "Queda 1 lugar",
     "soldOut": "Agotada",
-    "showAllDates": "Ver las {count} fechas"
+    "showAllDates": "Ver las {count} fechas",
+    "onePerson": "1 persona",
+    "peopleCount": "{count} personas",
+    "fewer": "Una persona menos",
+    "more": "Una persona más",
+    "whoTitle": "¿A nombre de quién?",
+    "noAccount": "No necesitás cuenta.",
+    "haveAccount": "Si ya tenés una, ingresá",
+    "haveAccountEnd": "y llenamos esto por vos.",
+    "emailHint": "Ahí te llega tu reserva. Revisá que esté bien escrito.",
+    "phoneHint": "Para que tu guía te encuentre ese día.",
+    "fix": "Falta corregir: {fields}."
   },
   "account": {
     "signUp": {
@@ -122,7 +134,7 @@
     },
     "signIn": {
       "title": "Ingresá a tu cuenta",
-      "subtitle": "Para reservar y ver tu historial.",
+      "subtitle": "Para ver tus reservas y reservar más rápido.",
       "emailLabel": "Correo electrónico",
       "passwordLabel": "Contraseña",
       "submit": "Ingresar",
@@ -147,10 +159,6 @@
       "statusPaid": "Pagada",
       "statusPending": "Pendiente de pago",
       "payNow": "Pagar ahora",
-      "returnPaidTitle": "¡Pago recibido!",
-      "returnPaidBody": "Tu reserva está confirmada. Tu guía se va a poner en contacto para coordinar los detalles.",
-      "returnPendingTitle": "Estamos confirmando tu pago",
-      "returnPendingBody": "Puede tardar unos segundos. Recargá esta página en un momento; si ya pagaste, tu reserva se confirmará sola.",
       "statusExpired": "Venció sin pagar",
       "statusCancelled": "Cancelada",
       "cancelOpen": "Cancelar reserva",
@@ -162,12 +170,6 @@
       "refundNone": "Sin devolución",
       "cancelFailed": "No pudimos cancelar tu reserva. Revisá cómo quedó aquí abajo e intentá de nuevo.",
       "cancelDone": "Tu reserva quedó cancelada."
-    },
-    "bookingGate": {
-      "title": "Iniciá sesión para reservar",
-      "body": "Creá una cuenta o ingresá a la tuya para completar esta reserva. Así guardamos tu historial y nos aseguramos de que todo pase por Nahtivo.",
-      "logInCta": "Ingresar",
-      "signUpCta": "Crear cuenta"
     }
   },
   "footer": {
@@ -207,7 +209,7 @@
         },
         {
           "heading": "Cancelaciones y cambios",
-          "body": "Podés cancelar desde \"Mi cuenta\". Si cancelás 48 horas o más antes de la salida, te devolvemos todo lo que pagaste. Si faltan menos de 48 horas, no hay devolución. Si el guía o Nahtivo cancelan la salida, te devolvemos todo, sin importar cuándo. Para cambiar de fecha, escribinos por WhatsApp."
+          "body": "Podés cancelar desde la página de tu reserva, con el enlace que te mandamos por correo, o desde \"Mi cuenta\" si tenés una. Si cancelás 48 horas o más antes de la salida, te devolvemos todo lo que pagaste. Si faltan menos de 48 horas, no hay devolución. Si el guía o Nahtivo cancelan la salida, te devolvemos todo, sin importar cuándo. Para cambiar de fecha, escribinos por WhatsApp."
         },
         {
           "heading": "Responsabilidad",
@@ -225,7 +227,7 @@
       "sections": [
         {
           "heading": "Qué datos recopilamos",
-          "body": "Cuando reservás una experiencia o te suscribís, guardamos tu nombre, correo electrónico, teléfono, y los detalles de tu solicitud (fecha, número de personas, notas, o tu interés en el caso de suscripciones)."
+          "body": "Cuando reservás una experiencia o te suscribís, guardamos tu nombre, correo electrónico, teléfono, y los detalles de tu solicitud (fecha, número de personas, notas, o tu interés en el caso de suscripciones). Para frenar reservas falsas guardamos por dos días un código que representa tu conexión a internet; con él no se puede saber quién sos."
         },
         {
           "heading": "Para qué los usamos",
@@ -355,19 +357,25 @@
       "subject": "Hicimos tu devolución de {amount}",
       "title": "Tu devolución está hecha",
       "intro": "{name}, ya hicimos la devolución de {amount}. Tu banco puede tardar unos días en mostrarla."
+    },
+    "links": {
+      "subject": "Tus reservas en Nahtivo",
+      "title": "Aquí está tu reserva",
+      "intro": "Pediste el enlace para volver a verla. No lo compartás: con él se puede ver tu reserva."
     }
   },
   "loading": {
     "outings": "Buscando las próximas salidas…",
-    "guide": "Ya viene tu guía…"
+    "guide": "Ya viene tu guía…",
+    "booking": "Buscando tu reserva…"
   },
   "errorPage": {
     "title": "Algo se nos trabó.",
     "body": "No es culpa tuya. Probá otra vez en un momento.",
     "payingQuestion": "¿Estabas pagando?",
-    "payingBody": "Antes de pagar otra vez, revisá en “Mi cuenta” si tu reserva ya aparece como pagada.",
+    "payingBody": "Antes de pagar otra vez, buscá tu reserva: si el pago entró, ahí aparece pagada.",
     "retry": "Probar otra vez",
-    "account": "Ir a mi cuenta",
+    "account": "Buscar mi reserva",
     "help": "Escribinos por WhatsApp"
   },
   "notFoundPage": {
@@ -378,5 +386,78 @@
     "notLeaving": "No sale",
     "seeOutings": "Ver las salidas",
     "meetGuides": "Conocer a los guías"
+  },
+  "reservation": {
+    "metaTitle": "Tu reserva",
+    "paidTitle": "Ya tenés tu lugar.",
+    "waiting": "{guide} te espera el {day}.",
+    "emailSent": "Mandamos esto mismo a {email}. Con ese correo volvés a esta página cuando querás, sin contraseña.",
+    "saveLink": "Guardá esta página: con este enlace volvés cuando querás, sin contraseña.",
+    "rows": {
+      "experience": "Experiencia",
+      "when": "Fecha",
+      "guide": "Te lleva",
+      "meetingPoint": "Punto de encuentro",
+      "people": "Van",
+      "paid": "Pagaste",
+      "total": "Total",
+      "code": "Código"
+    },
+    "cancelLink": "Cancelar mi reserva",
+    "whatsApp": "Guardar en mi WhatsApp",
+    "calendar": "Agregar al calendario",
+    "shareText": "Mi reserva en Nahtivo",
+    "noEmail": "¿No te llegó el correo?",
+    "noEmailBody": "Puede tardar unos minutos. Buscalo también en correo no deseado. Si {email} no es tu correo, escribinos y lo corregimos.",
+    "again": "¿Vas a volver a salir?",
+    "againBody": "Si querés, creá una cuenta con el mismo correo y juntamos ahí tus reservas.",
+    "createAccount": "Crear mi cuenta",
+    "help": "Escribinos por WhatsApp",
+    "helpText": "Hola, necesito ayuda con mi reserva {code}.",
+    "pendingTitle": "Estamos confirmando tu pago",
+    "pendingBody": "Tarda unos segundos. Esta página se actualiza sola.",
+    "dontPay": "No pagués otra vez.",
+    "dontPayBody": "Si ya pagaste, tu lugar está guardado y te escribimos a {email}.",
+    "notPaid": "¿Todavía no pagaste?",
+    "goPay": "Volver al pago",
+    "expiredTitle": "Se venció el tiempo para pagar",
+    "expiredBody": "Te guardamos el lugar 30 minutos y no nos llegó el pago.",
+    "expiredPaid": "¿Sí pagaste? No pagués otra vez: escribinos por WhatsApp y lo revisamos.",
+    "chooseAgain": "Elegir fecha otra vez",
+    "cancelledTitle": "Tu reserva quedó cancelada",
+    "pastTitle": "Esta salida ya pasó.",
+    "seeOutings": "Ver las salidas",
+    "cancel": {
+      "title": "¿Cancelamos tu reserva?",
+      "refund": "Te devolvemos {amount} a la tarjeta con la que pagaste.",
+      "noRefund": "Faltan menos de 48 horas para la salida, así que no hay devolución. Si cancelás, perdés {amount}.",
+      "emailLabel": "Escribí el correo de la reserva",
+      "emailHint": "Así sabemos que sos vos, por si alguien más tiene tu enlace.",
+      "submit": "Sí, cancelar mi reserva",
+      "submitting": "Cancelando…",
+      "keep": "No, me la quedo",
+      "errors": {
+        "required": "Escribí el correo con el que reservaste.",
+        "wrongEmail": "Ese no es el correo de esta reserva. Revisalo.",
+        "tooMany": "Probaste demasiadas veces. Esperá una hora o escribinos por WhatsApp.",
+        "changed": "Algo cambió y no la cancelamos. Volvé a cargar la página y revisá la devolución."
+      }
+    },
+    "find": {
+      "title": "Encontrá tu reserva",
+      "body": "Escribí el correo con el que reservaste y te mandamos el enlace otra vez.",
+      "badLink": "Ese enlace no abre ninguna reserva. Puede que esté incompleto.",
+      "submit": "Mandame el enlace",
+      "submitting": "Buscando…",
+      "sentTitle": "Revisá tu correo",
+      "sent": "Si hay reservas pagadas con {email}, te llegan en unos minutos. Buscalo también en correo no deseado.",
+      "tryOther": "Probar con otro correo",
+      "haveAccount": "Tengo cuenta: ingresar",
+      "errors": {
+        "tooMany": "Probaste demasiadas veces. Esperá una hora o escribinos por WhatsApp.",
+        "emailDown": "Ahora no podemos mandar correos. Escribinos por WhatsApp y te ayudamos."
+      }
+    },
+    "dontPayBodyNoEmail": "Si ya pagaste, tu lugar está guardado y vas a verlo aquí."
   }
 }

@@ -13,14 +13,14 @@ async function checkDatabase(): Promise<Check> {
   }
   const { error } = await getSupabaseAdminClient()
     .from("reservations")
-    .select("commission_usd, cancelled_at")
+    .select("access_key")
     .limit(1);
   if (!error) return { ok: true, detail: "El sitio puede guardar reservas." };
   return {
     ok: false,
     detail:
       error.code === "42703"
-        ? "Falta correr el SQL del paso 4 en Supabase."
+        ? "Falta correr el SQL del paso 5 en Supabase."
         : `Supabase respondió: ${error.message}`,
   };
 }

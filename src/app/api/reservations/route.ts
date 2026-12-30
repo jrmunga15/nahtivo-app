@@ -1,28 +1,36 @@
+import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/account";
 import { getExperience, isPublic } from "@/lib/catalog";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { totalUSD as getTotalUSD } from "@/lib/money";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 import { commissionUSD, formatWhen, freeCancelUntil } from "@/lib/policy";
+import { cleanEmail, emailError, isPhone } from "@/lib/contact";
+import { bookingPath, newAccessKey } from "@/lib/private-booking";
+import { isWaitlistMode } from "@/lib/siteMode";
+import { allowAttempt, visitorFingerprint } from "@/lib/visitor";
 import { createPaymentLink } from "@/lib/wompi";
 
 type ReservationErrors = Partial<
-  Record<"date" | "people" | "fullName" | "phone", string>
+  Record<"date" | "people" | "fullName" | "email" | "phone", string>
 >;
 
 const uuidPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const phonePattern = /^[0-9+()\s-]{7,}$/;
+
+// Without 0, O, 1, I and L, which are easy to confuse when read out loud.
+const codeLetters = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const newConfirmationCode = () =>
+  `NAHT-${Array.from({ length: 6 }, () => codeLetters[randomInt(codeLetters.length)]).join("")}`;
 
 export async function POST(request: Request) {
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // An account is optional: without one, the private link in the email is how
+  // the traveler gets back to the booking.
+  const { user, profile } = await getCurrentUser();
 
-  if (!user) {
+  if (isWaitlistMode() && !profile?.is_admin) {
     return NextResponse.json(
-      { ok: false, errors: {}, error: "unauthenticated" },
-      { status: 401 },
+      { ok: false, errors: {}, error: "closed" },
+      { status: 403 },
     );
   }
 
@@ -55,6 +63,9 @@ export async function POST(request: Request) {
   }
 
   const errors: ReservationErrors = {};
+  const email = cleanEmail(user ? user.email : body.email);
+  const invalidEmail = emailError(email);
+  if (invalidEmail) errors.email = invalidEmail;
   const peopleCount = Number(people);
 
   if (typeof departureId !== "string" || !uuidPattern.test(departureId)) {
@@ -68,7 +79,7 @@ export async function POST(request: Request) {
   if (typeof fullName !== "string" || fullName.trim().length === 0) {
     errors.fullName = "required";
   }
-  if (typeof phone !== "string" || !phonePattern.test(phone)) {
+  if (!isPhone(phone)) {
     errors.phone = "invalidPhone";
   }
 
@@ -76,16 +87,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, errors }, { status: 400 });
   }
 
-  const confirmationCode = `NAHT-${Math.random()
-    .toString(36)
-    .slice(2, 8)
-    .toUpperCase()}`;
+  const confirmationCode = newConfirmationCode();
+  const accessKey = newAccessKey();
   const totalUSD = getTotalUSD(experience.priceUSD, peopleCount);
   const reservationLocale = locale === "en" ? "en" : "es";
   const origin = new URL(request.url).origin;
 
   // Creating reservations is reserved for the server (see book_departure in
-  // schema.sql), and getUser() above already proved who is asking.
+  // schema.sql).
   let admin;
   try {
     admin = getSupabaseAdminClient();
@@ -97,21 +106,37 @@ export async function POST(request: Request) {
     );
   }
 
+  // Holding places is free, so without an account someone could block a date
+  // by starting bookings over and over.
+  if (!user) {
+    const visitor = await visitorFingerprint();
+    const allowed =
+      (await allowAttempt("book-date", `${visitor}:${departureId}`, 6, 1440)) &&
+      (await allowAttempt("book", visitor, 20, 1440));
+    if (!allowed) {
+      return NextResponse.json(
+        { ok: false, errors: {}, error: "too_many_attempts" },
+        { status: 429 },
+      );
+    }
+  }
+
   // Hold the places first, so nobody reaches the payment page for a date that
   // just filled up.
   const { data: hold, error: holdError } = await admin
     .rpc("book_departure", {
       p_departure_id: departureId,
       p_experience_id: experience.id,
-      p_user_id: user.id,
+      p_user_id: user?.id ?? null,
       p_people: peopleCount,
-      p_full_name: fullName,
-      p_email: user.email,
-      p_phone: phone,
-      p_notes: typeof notes === "string" && notes.length > 0 ? notes : null,
+      p_full_name: String(fullName).trim().slice(0, 120),
+      p_email: email,
+      p_phone: String(phone).trim(),
+      p_notes: (typeof notes === "string" && notes.trim().slice(0, 1000)) || null,
       p_locale: reservationLocale,
       p_confirmation_code: confirmationCode,
       p_total_usd: totalUSD,
+      p_access_key: accessKey,
     })
     .single<{ reservation_id: string; hold_expires_at: string }>();
 
@@ -144,7 +169,7 @@ export async function POST(request: Request) {
       amountUSD: totalUSD,
       productName: experience.title[reservationLocale],
       description: `${peopleCount} × ${experience.title[reservationLocale]} — ${when}`,
-      redirectUrl: `${origin}/${reservationLocale}/cuenta?reserva=${confirmationCode}`,
+      redirectUrl: `${origin}${bookingPath(reservationLocale, accessKey)}`,
       webhookUrl: `${origin}/api/wompi/webhook`,
       notifyEmails: process.env.WOMPI_NOTIFY_EMAILS,
       expiresAt: new Date(hold.hold_expires_at),

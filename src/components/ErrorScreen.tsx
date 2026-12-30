@@ -55,7 +55,7 @@ export default function ErrorScreen({ retry }: { retry: () => void }) {
               {t.retry}
             </button>
             <Link
-              href={`/${locale}/cuenta`}
+              href={`/${locale}/reserva`}
               className={`${button} border-4 border-bosque bg-white hover:bg-crema`}
             >
               {t.account}

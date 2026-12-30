@@ -3,6 +3,7 @@ import Link from "next/link";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/account";
+import { claimGuestBookings } from "@/lib/private-booking";
 import AppShell from "@/components/AppShell";
 import ProfileForm from "@/components/account/ProfileForm";
 import { startsAt } from "@/lib/dates";
@@ -38,11 +39,10 @@ export default async function AccountPage({
   if (!isValidLocale(locale)) notFound();
 
   const search = await searchParams;
-  const returnedCode =
-    typeof search.reserva === "string" ? search.reserva : undefined;
 
   const { supabase, user, profile } = await getCurrentUser();
   if (!user) redirect(`/${locale}/cuenta/ingresar`);
+  await claimGuestBookings(user);
 
   const dict = await getDictionary(locale);
   const t = dict.account.dashboard;
@@ -63,10 +63,6 @@ export default async function AccountPage({
     .in("slug", reservations?.map((r) => r.experience_slug) ?? [])
     .returns<{ slug: string; title_es: string; title_en: string | null }[]>();
 
-  const returnedReservation = returnedCode
-    ? reservations?.find((r) => r.confirmation_code === returnedCode)
-    : undefined;
-
   return (
     <AppShell locale={locale} dict={dict}>
       <div className="mx-auto w-full max-w-3xl px-6 py-10">
@@ -84,27 +80,6 @@ export default async function AccountPage({
             </button>
           </form>
         </div>
-
-        {returnedReservation && (
-          <div
-            className={`mt-6 rounded-2xl border-2 p-5 ${
-              returnedReservation.payment_status === "paid"
-                ? "border-acento bg-acento/10"
-                : "border-sol bg-sol/10"
-            }`}
-          >
-            <p className="font-heading text-lg font-bold text-bosque">
-              {returnedReservation.payment_status === "paid"
-                ? t.returnPaidTitle
-                : t.returnPendingTitle}
-            </p>
-            <p className="mt-1 text-sm text-bosque/70">
-              {returnedReservation.payment_status === "paid"
-                ? t.returnPaidBody
-                : t.returnPendingBody}
-            </p>
-          </div>
-        )}
 
         {search.estado === "cancelada" && (
           <p

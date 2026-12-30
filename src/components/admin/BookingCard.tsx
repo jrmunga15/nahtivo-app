@@ -100,6 +100,15 @@ export default function BookingCard({ booking: b }: { booking: Booking }) {
       </dl>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
+        {b.access_key && (
+          <a
+            href={`/${b.locale === "en" ? "en" : "es"}/reserva?clave=${b.access_key}`}
+            target="_blank"
+            className={small}
+          >
+            Ver su página
+          </a>
+        )}
         {whatsApp && (
           <a href={whatsApp} target="_blank" className={small}>
             Avisar al guía por WhatsApp

@@ -94,7 +94,7 @@ export default function ExperienceCardActions({
           isFavorite ? labels.removeFromFavorites : labels.addToFavorites
         }
         aria-pressed={isFavorite}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow transition-transform hover:scale-105"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow transition-transform hover:scale-105"
       >
         <svg
           viewBox="0 0 24 24"
@@ -113,7 +113,7 @@ export default function ExperienceCardActions({
         type="button"
         onClick={handleShare}
         aria-label={labels.share}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow transition-transform hover:scale-105"
+        className="relative flex h-11 w-11 items-center justify-center rounded-full bg-white/90 shadow transition-transform hover:scale-105"
       >
         <svg
           viewBox="0 0 24 24"

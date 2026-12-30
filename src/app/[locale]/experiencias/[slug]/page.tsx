@@ -12,7 +12,6 @@ import { cancelRuleText, freeCancelUntil } from "@/lib/policy";
 import { getCurrentUser } from "@/lib/account";
 import AppShell from "@/components/AppShell";
 import BookingForm from "@/components/BookingForm";
-import DateSummary from "@/components/DateSummary";
 import DraftNotice from "@/components/DraftNotice";
 import ExperienceCardActions from "@/components/ExperienceCardActions";
 import ExperienceSteps from "@/components/ExperienceSteps";
@@ -216,56 +215,25 @@ export default async function ExperiencePage({
                 {dict.booking.noDatesBody.replace("{guide}", guide.name)}
               </p>
             </Ticket>
-          ) : user ? (
+          ) : (
             <BookingForm
-              experience={experience}
+              experience={{
+                slug: experience.slug,
+                priceUSD: experience.priceUSD,
+                groupSizeMax: experience.groupSizeMax,
+              }}
               locale={locale}
               dict={dict}
               dates={dates}
-              account={{
-                email: user.email ?? "",
-                fullName: profile?.full_name ?? "",
-                phone: profile?.phone ?? "",
-              }}
-            />
-          ) : (
-            <Ticket
-              stub={
-                <>
-                  <p className="font-display text-2xl">
-                    {dict.account.bookingGate.title}
-                  </p>
-                  <p className="mt-2 text-lg">
-                    {dict.account.bookingGate.body}
-                  </p>
-                  <div className="mt-6 flex flex-col gap-3">
-                    <Link
-                      href={`/${locale}/cuenta/registro?redirect=${encodeURIComponent(detailPath)}`}
-                      className="flex min-h-14 items-center justify-center rounded-xl bg-verde px-6 font-display text-xl text-white hover:bg-bosque"
-                    >
-                      {dict.account.bookingGate.signUpCta}
-                    </Link>
-                    <Link
-                      href={`/${locale}/cuenta/ingresar?redirect=${encodeURIComponent(detailPath)}`}
-                      className="flex min-h-14 items-center justify-center rounded-xl border-4 border-bosque px-6 font-display text-xl hover:bg-crema"
-                    >
-                      {dict.account.bookingGate.logInCta}
-                    </Link>
-                  </div>
-                </>
+              account={
+                user && {
+                  email: user.email ?? "",
+                  fullName: profile?.full_name ?? "",
+                  phone: profile?.phone ?? "",
+                }
               }
-            >
-              <p className="mb-2 font-display text-2xl">
-                {dict.booking.nextDates}
-              </p>
-              <ul className="divide-y-2 divide-bosque/15">
-                {dates.slice(0, 4).map((date) => (
-                  <li key={date.id} className="py-3 text-lg">
-                    <DateSummary date={date} dict={dict} />
-                  </li>
-                ))}
-              </ul>
-            </Ticket>
+              loginHref={`/${locale}/cuenta/ingresar?redirect=${encodeURIComponent(`${detailPath}#fechas`)}`}
+            />
           )}
         </div>
       </section>

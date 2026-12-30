@@ -66,34 +66,46 @@
   "booking": {
     "title": "Reserve your spot",
     "dateLabel": "Date",
-    "peopleLabel": "Number of people",
+    "peopleLabel": "How many of you?",
     "fullNameLabel": "Full name",
     "emailLabel": "Email",
     "phoneLabel": "Phone",
     "notesLabel": "Notes (optional)",
-    "notesPlaceholder": "Allergies, restrictions, anything we should know...",
+    "notesPlaceholder": "Allergies, anything we should know",
     "totalLabel": "Total",
     "submit": "Continue to payment",
     "submitting": "Redirecting to payment...",
     "errors": {
-      "required": "This field is required",
-      "invalidEmail": "Enter a valid email",
-      "invalidPhone": "Enter a valid phone number",
+      "required": "Please fill this in.",
+      "invalidEmail": "This email doesn’t look complete. Please check it.",
+      "invalidPhone": "Enter a phone number with at least 7 digits.",
       "maxPeople": "{spots} on that date",
       "minPeople": "Minimum 1 person",
       "generic": "Something went wrong. Please try again.",
       "paymentUnavailable": "We couldn't open the payment right now. Please try again in a few minutes.",
-      "chooseDate": "Choose a date",
-      "spotsGone": "Those spots were just taken. Check the dates and choose again."
+      "chooseDate": "Choose a date.",
+      "spotsGone": "Those spots were just taken. Check the dates and choose again.",
+      "emailEnding": "This email is missing its ending, like “.com”.",
+      "tooManyAttempts": "You’ve started several bookings without paying. Log in to keep going, or message us on WhatsApp."
     },
-    "payNote": "We'll hold your spot for 30 minutes while you pay. You pay securely by card on Wompi (Banco Agrícola). Your reservation is confirmed once payment is received.",
+    "payNote": "We’ll hold your spots for 30 minutes. You pay by card on Wompi (Banco Agrícola).",
     "noDatesTitle": "No dates yet",
     "noDatesBody": "{guide} hasn't opened dates for this experience yet. Check back soon.",
-    "nextDates": "Upcoming dates",
     "spotsLeft": "{count} spots left",
     "oneSpotLeft": "1 spot left",
     "soldOut": "Sold out",
-    "showAllDates": "See all {count} dates"
+    "showAllDates": "See all {count} dates",
+    "onePerson": "1 person",
+    "peopleCount": "{count} people",
+    "fewer": "One person fewer",
+    "more": "One more person",
+    "whoTitle": "Who’s booking?",
+    "noAccount": "You don’t need an account.",
+    "haveAccount": "If you have one, log in",
+    "haveAccountEnd": "and we’ll fill this in for you.",
+    "emailHint": "We’ll send your booking here, so check the spelling.",
+    "phoneHint": "So your guide can find you that day.",
+    "fix": "Still to fix: {fields}."
   },
   "account": {
     "signUp": {
@@ -122,7 +134,7 @@
     },
     "signIn": {
       "title": "Log in to your account",
-      "subtitle": "To book and see your history.",
+      "subtitle": "To see your bookings and book faster.",
       "emailLabel": "Email",
       "passwordLabel": "Password",
       "submit": "Log in",
@@ -147,10 +159,6 @@
       "statusPaid": "Paid",
       "statusPending": "Payment pending",
       "payNow": "Pay now",
-      "returnPaidTitle": "Payment received!",
-      "returnPaidBody": "Your reservation is confirmed. Your guide will contact you to coordinate the details.",
-      "returnPendingTitle": "We're confirming your payment",
-      "returnPendingBody": "This can take a few seconds. Reload this page in a moment; if you already paid, your reservation will confirm itself.",
       "statusExpired": "Expired, not paid",
       "statusCancelled": "Cancelled",
       "cancelOpen": "Cancel booking",
@@ -162,12 +170,6 @@
       "refundNone": "No refund",
       "cancelFailed": "We couldn’t cancel your booking. Check its status below and try again.",
       "cancelDone": "Your booking is cancelled."
-    },
-    "bookingGate": {
-      "title": "Log in to book",
-      "body": "Create an account or log in to complete this reservation. That way we keep your history and make sure everything goes through Nahtivo.",
-      "logInCta": "Log in",
-      "signUpCta": "Create account"
     }
   },
   "footer": {
@@ -207,7 +209,7 @@
         },
         {
           "heading": "Cancellations and changes",
-          "body": "You can cancel from \"My account\". If you cancel 48 hours or more before the outing, we refund everything you paid. With less than 48 hours to go, there is no refund. If the guide or Nahtivo cancels the outing, we refund everything, whenever that happens. To change your date, message us on WhatsApp."
+          "body": "You can cancel from your booking page, using the link we emailed you, or from \"My account\" if you have one. If you cancel 48 hours or more before the outing, we refund everything you paid. With less than 48 hours to go, there is no refund. If the guide or Nahtivo cancels the outing, we refund everything, whenever that happens. To change your date, message us on WhatsApp."
         },
         {
           "heading": "Liability",
@@ -225,7 +227,7 @@
       "sections": [
         {
           "heading": "What data we collect",
-          "body": "When you book an experience or subscribe, we store your name, email, phone number, and the details of your request (date, number of people, notes, or your interest in the case of subscriptions)."
+          "body": "When you book an experience or subscribe, we store your name, email, phone number, and the details of your request (date, number of people, notes, or your interest in the case of subscriptions). To stop fake bookings, we keep a code that stands for your internet connection for two days; it can’t tell us who you are."
         },
         {
           "heading": "What we use it for",
@@ -355,19 +357,25 @@
       "subject": "Your {amount} refund is done",
       "title": "Your refund is done",
       "intro": "{name}, we’ve refunded you {amount}. Your bank may take a few days to show it."
+    },
+    "links": {
+      "subject": "Your Nahtivo bookings",
+      "title": "Here’s your booking",
+      "intro": "You asked for the link to see it again. Keep it to yourself: anyone with it can see your booking."
     }
   },
   "loading": {
     "outings": "Looking up the next outings…",
-    "guide": "Your guide is on the way…"
+    "guide": "Your guide is on the way…",
+    "booking": "Looking for your booking…"
   },
   "errorPage": {
     "title": "Something got stuck.",
     "body": "It’s not your fault. Try again in a moment.",
     "payingQuestion": "Were you paying?",
-    "payingBody": "Before you pay again, check “My account” to see if your booking already shows as paid.",
+    "payingBody": "Before you pay again, look up your booking: if the payment went through, it shows as paid there.",
     "retry": "Try again",
-    "account": "Go to my account",
+    "account": "Find my booking",
     "help": "Message us on WhatsApp"
   },
   "notFoundPage": {
@@ -378,5 +386,78 @@
     "notLeaving": "Not leaving",
     "seeOutings": "See the outings",
     "meetGuides": "Meet the guides"
+  },
+  "reservation": {
+    "metaTitle": "Your booking",
+    "paidTitle": "You’re in.",
+    "waiting": "{guide} will be waiting for you on {day}.",
+    "emailSent": "We sent this to {email} too. Use that email to come back to this page any time, no password needed.",
+    "saveLink": "Save this page: its link brings you back any time, no password needed.",
+    "rows": {
+      "experience": "Experience",
+      "when": "Date",
+      "guide": "Your guide",
+      "meetingPoint": "Meeting point",
+      "people": "Going",
+      "paid": "You paid",
+      "total": "Total",
+      "code": "Code"
+    },
+    "cancelLink": "Cancel my booking",
+    "whatsApp": "Save to my WhatsApp",
+    "calendar": "Add to calendar",
+    "shareText": "My Nahtivo booking",
+    "noEmail": "Didn’t get the email?",
+    "noEmailBody": "It can take a few minutes. Check your spam folder too. If {email} isn’t your email, message us and we’ll fix it.",
+    "again": "Planning another outing?",
+    "againBody": "If you like, create an account with the same email and we’ll keep your bookings together there.",
+    "createAccount": "Create my account",
+    "help": "Message us on WhatsApp",
+    "helpText": "Hi, I need help with my booking {code}.",
+    "pendingTitle": "We’re confirming your payment",
+    "pendingBody": "It takes a few seconds. This page updates by itself.",
+    "dontPay": "Don’t pay again.",
+    "dontPayBody": "If you already paid, your spot is held and we’ll write to {email}.",
+    "notPaid": "Haven’t paid yet?",
+    "goPay": "Back to payment",
+    "expiredTitle": "Time to pay ran out",
+    "expiredBody": "We held your spot for 30 minutes and didn’t receive the payment.",
+    "expiredPaid": "Did you pay? Don’t pay again: message us on WhatsApp and we’ll look into it.",
+    "chooseAgain": "Choose a date again",
+    "cancelledTitle": "Your booking is cancelled",
+    "pastTitle": "This outing has already happened.",
+    "seeOutings": "See the outings",
+    "cancel": {
+      "title": "Cancel your booking?",
+      "refund": "We’ll refund {amount} to the card you paid with.",
+      "noRefund": "The outing is less than 48 hours away, so there is no refund. If you cancel, you lose {amount}.",
+      "emailLabel": "Type the email on the booking",
+      "emailHint": "That’s how we know it’s you, in case someone else has your link.",
+      "submit": "Yes, cancel my booking",
+      "submitting": "Cancelling…",
+      "keep": "No, I’m keeping it",
+      "errors": {
+        "required": "Type the email you booked with.",
+        "wrongEmail": "That isn’t the email on this booking. Please check it.",
+        "tooMany": "Too many tries. Wait an hour or message us on WhatsApp.",
+        "changed": "Something changed, so we didn’t cancel it. Reload the page and check the refund."
+      }
+    },
+    "find": {
+      "title": "Find your booking",
+      "body": "Type the email you booked with and we’ll send you the link again.",
+      "badLink": "That link doesn’t open any booking. It may be incomplete.",
+      "submit": "Send me the link",
+      "submitting": "Looking…",
+      "sentTitle": "Check your email",
+      "sent": "If there are paid bookings under {email}, they’ll arrive in a few minutes. Check your spam folder too.",
+      "tryOther": "Try another email",
+      "haveAccount": "I have an account: log in",
+      "errors": {
+        "tooMany": "Too many tries. Wait an hour or message us on WhatsApp.",
+        "emailDown": "We can’t send emails right now. Message us on WhatsApp and we’ll help."
+      }
+    },
+    "dontPayBodyNoEmail": "If you already paid, your spot is held and it will show up here."
   }
 }

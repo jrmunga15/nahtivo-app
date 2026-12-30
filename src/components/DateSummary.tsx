@@ -17,16 +17,16 @@ export default function DateSummary({
   dict: Dictionary;
 }) {
   return (
-    <span className="flex w-full flex-wrap items-center justify-between gap-x-3">
+    <span className="flex w-full flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-x-3">
       <span>
         <span className="block font-bold text-bosque first-letter:uppercase">
           {date.day}
         </span>
-        <span className="block text-bosque/70">{date.time}</span>
+        <span className="block text-bosque/80">{date.time}</span>
       </span>
       <span
-        className={`shrink-0 text-sm font-bold ${
-          date.spotsLeft === 0 ? "text-bosque/70" : "text-verde"
+        className={`shrink-0 text-base font-bold ${
+          date.spotsLeft === 0 ? "text-bosque/80" : "text-verde"
         }`}
       >
         {spotsText(date.spotsLeft, dict)}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { locales, type Locale } from "@/lib/i18n/config";
 
 const labels: Record<Locale, string> = {
@@ -17,6 +17,7 @@ export default function LanguageSwitcher({
   variant?: "light" | "dark";
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const segments = pathname.split("/");
 
   const wrapperClass =
@@ -39,6 +40,15 @@ export default function LanguageSwitcher({
           <Link
             key={loc}
             href={href}
+            onClick={(event) => {
+              // Keeps what follows the "?", such as the key of a booking.
+              // Read here because the server draws this without knowing it.
+              if (!window.location.search || event.metaKey || event.ctrlKey) {
+                return;
+              }
+              event.preventDefault();
+              router.push(href + window.location.search);
+            }}
             className={`rounded-full transition-colors ${
               variant === "dark"
                 ? "flex min-h-11 min-w-11 items-center justify-center text-[15px]"

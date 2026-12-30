@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/account";
+import { safeRedirect } from "@/lib/contact";
 import AppShell from "@/components/AppShell";
 import SignUpForm from "@/components/account/SignUpForm";
 
@@ -13,9 +14,7 @@ export default async function SignUpPage({
   if (!isValidLocale(locale)) notFound();
 
   const search = await searchParams;
-  const redirectParam = search.redirect;
-  const redirectTo =
-    typeof redirectParam === "string" ? redirectParam : `/${locale}/cuenta`;
+  const redirectTo = safeRedirect(search.redirect, `/${locale}/cuenta`);
 
   const { user } = await getCurrentUser();
   if (user) redirect(redirectTo);

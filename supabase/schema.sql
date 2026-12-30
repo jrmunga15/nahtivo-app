@@ -464,6 +464,74 @@ as $$
   order by d.starts_on, d.start_time;
 $$;
 
+-- ============================================================
+-- Reservar sin cuenta
+-- ============================================================
+-- Cada reserva tiene una llave larga y al azar: quien tiene el enlace con esa
+-- llave puede ver su reserva sin contraseña. Solo el servidor busca por ella.
+alter table reservations add column if not exists access_key text;
+
+create unique index if not exists reservations_access_key_key
+on reservations (access_key);
+
+create index if not exists reservations_email_idx on reservations (email);
+
+-- Cuenta intentos para frenar abusos (reservas falsas, adivinar correos).
+-- "who" es una huella cifrada, nunca la dirección o el correo de alguien, y
+-- se borra sola después de dos días.
+create table if not exists attempts (
+  id bigint generated always as identity primary key,
+  kind text not null,
+  who text not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists attempts_who_idx on attempts (kind, who, created_at);
+
+alter table attempts enable row level security;
+revoke all on attempts from anon, authenticated;
+
+create or replace function public.allow_attempt (
+  p_kind text,
+  p_who text,
+  p_max integer,
+  p_minutes integer
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  -- En fila, para que varios intentos a la vez no pasen todos.
+  perform pg_advisory_xact_lock(hashtextextended(p_kind || ':' || p_who, 0));
+
+  delete from public.attempts where created_at < now() - interval '2 days';
+
+  if (
+    select count(*) from public.attempts
+    where kind = p_kind
+      and who = p_who
+      and created_at > now() - make_interval(mins => p_minutes)
+  ) >= p_max then
+    return false;
+  end if;
+
+  insert into public.attempts (kind, who) values (p_kind, p_who);
+  return true;
+end;
+$$;
+
+revoke execute on function public.allow_attempt (text, text, integer, integer)
+from public, anon, authenticated;
+grant execute on function public.allow_attempt (text, text, integer, integer)
+to service_role;
+
+-- La versión anterior, sin llave. Se quita para que no queden dos.
+drop function if exists public.book_departure (
+  uuid, uuid, uuid, integer, text, text, text, text, text, text, numeric
+);
+
 -- Guarda lugares por 30 minutos mientras la persona paga. "for update" pone
 -- en fila a quienes reservan la misma salida al mismo tiempo: el segundo
 -- espera y ve los lugares que de verdad quedan.
@@ -478,7 +546,8 @@ create or replace function public.book_departure (
   p_notes text,
   p_locale text,
   p_confirmation_code text,
-  p_total_usd numeric
+  p_total_usd numeric,
+  p_access_key text default null
 )
 returns table (reservation_id uuid, hold_expires_at timestamptz)
 language plpgsql
@@ -512,7 +581,10 @@ begin
   -- lugar al nuevo.
   update public.reservations set expires_at = now()
   where departure_id = d.id
-    and user_id = p_user_id
+    and (
+      user_id = p_user_id
+      or (p_user_id is null and user_id is null and email = p_email)
+    )
     and payment_status = 'pending'
     and expires_at > now();
 
@@ -525,11 +597,11 @@ begin
   insert into public.reservations (
     departure_id, experience_slug, reservation_date, start_time, people,
     full_name, email, phone, notes, locale, confirmation_code, total_usd,
-    user_id, expires_at
+    user_id, expires_at, access_key
   ) values (
     d.id, v_slug, d.starts_on, d.start_time, p_people,
     p_full_name, p_email, p_phone, p_notes, p_locale, p_confirmation_code,
-    p_total_usd, p_user_id, v_expires
+    p_total_usd, p_user_id, v_expires, p_access_key
   ) returning id into v_id;
 
   return query select v_id, v_expires;
@@ -540,10 +612,10 @@ revoke execute on function public.spots_taken (uuid) from public, anon, authenti
 revoke execute on function public.upcoming_departures (uuid) from public;
 grant execute on function public.upcoming_departures (uuid) to anon, authenticated, service_role;
 revoke execute on function public.book_departure (
-  uuid, uuid, uuid, integer, text, text, text, text, text, text, numeric
+  uuid, uuid, uuid, integer, text, text, text, text, text, text, numeric, text
 ) from public, anon, authenticated;
 grant execute on function public.book_departure (
-  uuid, uuid, uuid, integer, text, text, text, text, text, text, numeric
+  uuid, uuid, uuid, integer, text, text, text, text, text, text, numeric, text
 ) to service_role;
 
 -- Desde ahora solo el servidor crea reservas, con book_departure(). Así nadie
