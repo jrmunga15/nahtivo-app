@@ -39,7 +39,7 @@ brings in more sign-ups or helps us measure them.
 - Use the real photos in `public/`.
 - **Core promise (chosen 2026-12-30):** "Primero conocés a la persona. Después,
   el lugar." Each guide is from the town they show. Don't say "certificados"
-  until real guides are certified; the terms page and full-site copy still do.
+  until real guides are certified; pages hidden by waitlist mode still do.
 - **Guides, experiences and prices in `src/data/` are placeholders.** Don't
   present them publicly as real people, offers, reviews or certifications.
   Replace them before the full site opens.
