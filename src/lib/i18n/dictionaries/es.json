@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Nahtivo",
-    "tagline": "Experiencias con guías locales certificados"
+    "tagline": "Experiencias con gente de Ahuachapán"
   },
   "nav": {
     "catalog": "Experiencias",
@@ -277,14 +277,14 @@
       "interestLabel": "Me interesa...",
       "interestOptions": {
         "tourist": "Reservar experiencias",
-        "guide": "Ser guía certificado",
+        "guide": "Ser guía",
         "business": "Buscar creadores de contenido",
         "creator": "Crear contenido"
       },
       "submit": "Unirme a Nahtivo",
       "submitting": "Enviando...",
-      "successTitle": "¡Listo, ya estás dentro!",
-      "successMessage": "Te vamos a escribir pronto con los próximos pasos.",
+      "successTitle": "¡Listo, ya estás en la lista!",
+      "successMessage": "Te escribimos en cuanto abramos.",
       "errors": {
         "required": "Este campo es obligatorio",
         "invalidEmail": "Ingresá un correo válido",
@@ -297,14 +297,15 @@
   },
   "waitlist": {
     "eyebrow": "Próximamente",
-    "formTitle": "Unite a la waitlist",
-    "subtitle": "Estamos preparando Nahtivo: experiencias en Ahuachapán con guías locales certificados. Dejá tu correo y sé de los primeros en enterarte cuando abramos.",
-    "submit": "Unirme a la waitlist"
+    "formTitle": "Enterate antes que nadie",
+    "subtitle": "En Nahtivo vas a elegir con quién ir: alguien de Ataco, Apaneca o Tacuba que te enseña su pueblo como se lo enseña a un amigo. Estamos preparando las primeras salidas en Ahuachapán.",
+    "submit": "Avisame cuando abran",
+    "lead": "Primero conocés a la persona. Después, el lugar."
   },
   "meta": {
     "title": "Nahtivo — El destino, contado por quienes lo viven",
     "description": "Experiencias en Ahuachapán, El Salvador, con guías locales certificados por Nahtivo.",
-    "waitlistDescription": "Estamos preparando Nahtivo: experiencias en Ahuachapán con guías locales certificados. Unite a la waitlist y sé de los primeros en enterarte.",
+    "waitlistDescription": "Primero conocés a la persona, después el lugar. Salidas en Ahuachapán con gente de Ataco, Apaneca y Tacuba. Dejá tu correo y te avisamos cuando abramos.",
     "ogLocale": "es_SV"
   }
 }

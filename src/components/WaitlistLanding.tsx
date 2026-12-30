@@ -51,7 +51,10 @@ export default function WaitlistLanding({
           <br />
           {t.hero.titleLine3}
         </h1>
-        <p className="mx-auto mt-5 max-w-xl text-lg font-light text-white/80">
+        <p className="mt-6 font-heading text-xl font-bold text-balance text-white sm:text-2xl">
+          {w.lead}
+        </p>
+        <p className="mx-auto mt-3 max-w-xl text-lg text-pretty text-white/85">
           {w.subtitle}
         </p>
 

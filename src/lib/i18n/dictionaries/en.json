@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "Nahtivo",
-    "tagline": "Experiences with certified local guides"
+    "tagline": "Experiences with people from Ahuachapán"
   },
   "nav": {
     "catalog": "Experiences",
@@ -277,14 +277,14 @@
       "interestLabel": "I'm interested in...",
       "interestOptions": {
         "tourist": "Booking experiences",
-        "guide": "Becoming a certified guide",
+        "guide": "Becoming a guide",
         "business": "Finding content creators",
         "creator": "Creating content"
       },
       "submit": "Join Nahtivo",
       "submitting": "Sending...",
-      "successTitle": "You're in!",
-      "successMessage": "We'll reach out soon with next steps.",
+      "successTitle": "You're on the list!",
+      "successMessage": "We'll write as soon as we open.",
       "errors": {
         "required": "This field is required",
         "invalidEmail": "Enter a valid email",
@@ -297,14 +297,15 @@
   },
   "waitlist": {
     "eyebrow": "Coming soon",
-    "formTitle": "Join the waitlist",
-    "subtitle": "We're getting Nahtivo ready: experiences in Ahuachapán with certified local guides. Leave your email and be among the first to know when we open.",
-    "submit": "Join the waitlist"
+    "formTitle": "Be the first to know",
+    "subtitle": "With Nahtivo you'll choose who to go with: someone from Ataco, Apaneca or Tacuba who shows you their town the way they'd show a friend. We're getting the first outings in Ahuachapán ready.",
+    "submit": "Tell me when you open",
+    "lead": "Meet the person first. Then the place."
   },
   "meta": {
     "title": "Nahtivo — The destination, told by those who live it",
     "description": "Experiences in Ahuachapán, El Salvador, led by local guides certified by Nahtivo.",
-    "waitlistDescription": "We're getting Nahtivo ready: experiences in Ahuachapán with certified local guides. Join the waitlist and be among the first to know.",
+    "waitlistDescription": "Meet the person first, then the place. Outings in Ahuachapán with people from Ataco, Apaneca and Tacuba. Leave your email and we'll tell you when we open.",
     "ogLocale": "en_US"
   }
 }
