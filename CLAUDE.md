@@ -125,8 +125,8 @@ for admins, so send screenshots.
   of the price; travelers cancel with a full refund until 48 hours before. Each
   reservation stores its own copy, so a change never rewrites old promises.
   Refunds are made by hand in Wompi's panel, then marked in `/admin`.
-- **An email must never break a booking:** send with `after()`. `/admin/conexiones`
-  shows the state of the database, Wompi and Resend keys.
+- **An email must never break a booking:** send with `after()`. They come from
+  `hola@nahtivo.com` (Jose, 2026-12-30). `/admin/conexiones` tests every key.
 - **Password links** (`password-reset.ts`): opening one must not spend it, since
   email scanners open links. Without Resend, "Olvidé mi contraseña" is hidden.
 - **Environment variables** live in Vercel and `.env.local`, never in git:
