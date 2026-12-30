@@ -1,130 +1,126 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import AppShell from "@/components/AppShell";
+import NotifyForm from "@/components/NotifyForm";
+import OutingsBrowser from "@/components/OutingsBrowser";
+import { outingsTitle } from "@/components/outing-styles";
+import { getTownName, towns } from "@/data/catalog";
+import { getDepartures, getPublishedExperiences } from "@/lib/catalog";
+import {
+  formatDay,
+  formatDayAndMonth,
+  formatDayName,
+  formatShortDay,
+  formatTime,
+  shortDayParts,
+} from "@/lib/dates";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { categories, towns } from "@/data/catalog";
-import { getPublishedExperiences } from "@/lib/catalog";
-import ExperienceCard from "@/components/ExperienceCard";
-import AppShell from "@/components/AppShell";
+import { formatUSD } from "@/lib/money";
 
-export default async function ToursPage({
+export async function generateMetadata({
   params,
-  searchParams,
+}: PageProps<"/[locale]/tours">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isValidLocale(locale)) return {};
+  const { catalog } = await getDictionary(locale);
+  return {
+    title: `${catalog.metaTitle} | Nahtivo`,
+    description: catalog.metaDescription,
+  };
+}
+
+export default async function OutingsPage({
+  params,
 }: PageProps<"/[locale]/tours">) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
 
-  const { category, city } = await searchParams;
-  const activeCategory = typeof category === "string" ? category : undefined;
-  const activeCity = typeof city === "string" ? city : undefined;
-
   const dict = await getDictionary(locale);
+  const t = dict.experience;
   const experiences = await getPublishedExperiences();
-  const usedCategories = categories.filter((c) =>
-    experiences.some((e) => e.categorySlug === c.slug),
-  );
-  const usedTowns = towns.filter((t) =>
-    experiences.some((e) => e.townSlug === t.slug),
+  const departures = await Promise.all(
+    experiences.map((experience) => getDepartures(experience.id)),
   );
 
-  const filteredExperiences = experiences.filter(
-    (e) =>
-      (!activeCategory || e.categorySlug === activeCategory) &&
-      (!activeCity || e.townSlug === activeCity),
-  );
+  if (experiences.length === 0) {
+    const { board, notify } = dict.home;
+    return (
+      <AppShell locale={locale} dict={dict}>
+        <section className="bg-sol py-8 md:py-16">
+          <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
+            <h1 className={outingsTitle}>{board.emptyTitle}</h1>
+            <p className="mt-4 max-w-xl text-xl">{board.emptyBody}</p>
+          </div>
+        </section>
+        <section className="flex-1 bg-crema py-8 md:py-16">
+          <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
+            <div className="max-w-xl">
+              <h2 className="font-display text-[28px] leading-tight text-balance">
+                {notify.title}
+              </h2>
+              <p className="mt-2.5 mb-5 text-xl">{notify.body}</p>
+              <NotifyForm dict={dict} on="crema" />
+            </div>
+          </div>
+        </section>
+      </AppShell>
+    );
+  }
 
-  const buildHref = (next: { category?: string; city?: string }) => {
-    const params = new URLSearchParams();
-    const nextCategory = "category" in next ? next.category : activeCategory;
-    const nextCity = "city" in next ? next.city : activeCity;
-    if (nextCategory) params.set("category", nextCategory);
-    if (nextCity) params.set("city", nextCity);
-    const query = params.toString();
-    return `/${locale}/tours${query ? `?${query}` : ""}`;
-  };
-
-  const filters = [
-    {
-      label: dict.catalog.cityFilterLabel,
-      key: "city" as const,
-      active: activeCity,
-      options: usedTowns.map((c) => ({ slug: c.slug, name: c.name })),
-    },
-    {
-      label: dict.catalog.categoryFilterLabel,
-      key: "category" as const,
-      active: activeCategory,
-      options: usedCategories.map((c) => ({
-        slug: c.slug,
-        name: c.name[locale],
+  const outings = experiences.map((experience, index) => {
+    const { guide, durationHours: hours } = experience;
+    return {
+      id: experience.id,
+      href: `/${locale}/experiencias/${experience.slug}`,
+      town: experience.townSlug,
+      title: experience.title[locale],
+      guide: guide.name,
+      guideFrom: dict.catalog.guideFrom
+        .replace("{guide}", guide.name)
+        .replace("{town}", getTownName(guide.townSlug)),
+      quote: guide.bio[locale],
+      photoUrl: guide.photoUrl,
+      price: formatUSD(experience.priceUSD),
+      facts: [
+        hours === 1 ? t.oneHour : t.hours.replace("{count}", String(hours)),
+        // Only worth saying when it isn't where the guide is from.
+        ...(experience.townSlug !== guide.townSlug
+          ? [getTownName(experience.townSlug)]
+          : []),
+      ],
+      dates: departures[index].map((departure) => ({
+        id: departure.id,
+        day: departure.startsOn,
+        startsAt: `${departure.startsOn} ${departure.startTime}`,
+        label: formatShortDay(departure.startsOn, locale),
+        dayAndMonth: formatDayAndMonth(departure.startsOn, locale),
+        time: formatTime(departure.startTime, locale),
+        spotsLeft: departure.spotsLeft,
       })),
-    },
-  ];
+    };
+  });
 
-  const pillClass = (active: boolean) =>
-    `inline-flex min-h-11 items-center rounded-lg border-2 border-bosque px-4 font-bold ${
-      active ? "bg-bosque text-white" : "hover:bg-white"
-    }`;
+  const days = [...new Set(departures.flat().map((d) => d.startsOn))]
+    .sort()
+    .map((day) => ({
+      id: day,
+      ...shortDayParts(day, locale),
+      long: formatDay(day, locale),
+      short: formatDayName(day, locale),
+    }));
 
   return (
     <AppShell locale={locale} dict={dict}>
-      <section className="bg-sol py-10 md:py-14">
-        <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
-          <h1 className="font-display text-[clamp(1.9rem,6.4vw,4.75rem)] leading-[1.03] text-balance">
-            {dict.catalog.title}
-          </h1>
-        </div>
-      </section>
-
-      <section className="flex-1 bg-crema py-10 md:py-14">
-        <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
-          {filters
-            .filter((filter) => filter.options.length > 1 || filter.active)
-            .map((filter) => (
-              <nav key={filter.key} aria-label={filter.label} className="mb-6">
-                <p className="mb-2 font-bold">{filter.label}</p>
-                <ul className="flex flex-wrap gap-2">
-                  {[
-                    { slug: undefined, name: dict.catalog.allFilter },
-                    ...filter.options,
-                  ].map((option) => (
-                    <li key={option.slug ?? "all"}>
-                      <Link
-                        href={buildHref({ [filter.key]: option.slug })}
-                        aria-current={
-                          option.slug === filter.active ? "true" : undefined
-                        }
-                        className={pillClass(option.slug === filter.active)}
-                      >
-                        {option.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-
-          {filteredExperiences.length > 0 ? (
-            <ul className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredExperiences.map((experience) => (
-                <li key={experience.id}>
-                  <ExperienceCard
-                    experience={experience}
-                    locale={locale}
-                    dict={dict}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-10 max-w-xl text-xl">
-              {experiences.length > 0
-                ? dict.catalog.noResults
-                : dict.home.board.emptyBody}
-            </p>
-          )}
-        </div>
-      </section>
+      <OutingsBrowser
+        basePath={`/${locale}/tours`}
+        days={days}
+        towns={towns
+          .filter((town) => experiences.some((e) => e.townSlug === town.slug))
+          .map(({ slug, name }) => ({ slug, name }))}
+        outings={outings}
+        dict={dict}
+      />
     </AppShell>
   );
 }

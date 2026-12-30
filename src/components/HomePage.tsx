@@ -104,7 +104,7 @@ export default async function HomePage({
               return (
                 <li key={departure.id}>
                   <Link
-                    href={`${experiencePath(experience)}#fechas`}
+                    href={`${experiencePath(experience)}${spotsLeft > 0 ? `?fecha=${departure.id}` : ""}#fechas`}
                     className={`group ${boardRow} ${boardRowPhone} py-5`}
                   >
                     <span className="font-display text-[22px] whitespace-nowrap text-sol lg:text-2xl">

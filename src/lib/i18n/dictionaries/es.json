@@ -15,7 +15,7 @@
       "outing": "Salida",
       "guide": "Con",
       "spots": "Lugares",
-      "seeAll": "Ver todas las experiencias",
+      "seeAll": "Ver todas las salidas",
       "emptyTitle": "Estamos armando las primeras salidas",
       "emptyBody": "Las fechas van a aparecer aquí en cuanto cada guía abra su calendario."
     },
@@ -311,7 +311,7 @@
     "terms": "Términos y condiciones",
     "privacy": "Política de privacidad",
     "followUs": "Seguinos",
-    "catalog": "Experiencias",
+    "catalog": "Salidas",
     "call": "Llamar"
   },
   "blog": {
@@ -444,12 +444,27 @@
     "ogLocale": "es_SV"
   },
   "catalog": {
-    "title": "Todas las experiencias",
     "with": "Con {guide}",
-    "allFilter": "Todos",
-    "categoryFilterLabel": "Tipo de experiencia",
-    "cityFilterLabel": "Pueblo",
-    "noResults": "No hay experiencias con esos filtros todavía. Probá con otra combinación."
+    "title": "¿Qué día salís?",
+    "inTown": "Salidas en {town}",
+    "dayLabel": "Día",
+    "townLabel": "Pueblo",
+    "moreDays": "Más fechas",
+    "seeAll": "Ver todas las salidas",
+    "oneShown": "1 salida",
+    "shown": "{count} salidas",
+    "guideFrom": "{guide}, de {town}",
+    "book": "Reservar",
+    "alsoOn": "Ver también el {day}",
+    "notOpenYet": "Todavía no abre fechas",
+    "meanwhile": "Conocé la salida mientras tanto.",
+    "seeOuting": "Ver la salida",
+    "noneThatDay": "El {day} no hay salidas en {town}.",
+    "closest": "La más cercana ahí es el {day}.",
+    "seeDay": "Ver el {day}",
+    "othersThatDay": "Ver las otras del {day}",
+    "metaTitle": "Salidas en Ahuachapán, El Salvador",
+    "metaDescription": "Elegí el día, conocé a la persona que te lleva y reservá tu lugar."
   },
   "cancelRule": {
     "general": "Podés cancelar y recuperar todo tu dinero hasta 48 horas antes de la salida.",

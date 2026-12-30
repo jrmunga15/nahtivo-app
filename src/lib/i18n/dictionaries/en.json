@@ -15,7 +15,7 @@
       "outing": "Outing",
       "guide": "With",
       "spots": "Spots",
-      "seeAll": "See all experiences",
+      "seeAll": "See all outings",
       "emptyTitle": "We’re putting together the first outings",
       "emptyBody": "Dates will show up here as soon as each guide opens their calendar."
     },
@@ -311,7 +311,7 @@
     "terms": "Terms and Conditions",
     "privacy": "Privacy Policy",
     "followUs": "Follow us",
-    "catalog": "Experiences",
+    "catalog": "Outings",
     "call": "Call"
   },
   "blog": {
@@ -444,12 +444,27 @@
     "ogLocale": "en_US"
   },
   "catalog": {
-    "title": "All experiences",
     "with": "With {guide}",
-    "allFilter": "All",
-    "categoryFilterLabel": "Experience type",
-    "cityFilterLabel": "Town",
-    "noResults": "No experiences match those filters yet. Try a different combination."
+    "title": "What day are you going?",
+    "inTown": "Outings in {town}",
+    "dayLabel": "Day",
+    "townLabel": "Town",
+    "moreDays": "More dates",
+    "seeAll": "See all outings",
+    "oneShown": "1 outing",
+    "shown": "{count} outings",
+    "guideFrom": "{guide}, from {town}",
+    "book": "Book",
+    "alsoOn": "Also on {day}",
+    "notOpenYet": "No dates open yet",
+    "meanwhile": "Get to know the outing in the meantime.",
+    "seeOuting": "See the outing",
+    "noneThatDay": "No outings in {town} on {day}.",
+    "closest": "The closest one there is {day}.",
+    "seeDay": "See {day}",
+    "othersThatDay": "See the others on {day}",
+    "metaTitle": "Outings in Ahuachapán, El Salvador",
+    "metaDescription": "Pick a day, meet the person who’ll take you and book your spot."
   },
   "cancelRule": {
     "general": "Cancel up to 48 hours before the outing and get all your money back.",

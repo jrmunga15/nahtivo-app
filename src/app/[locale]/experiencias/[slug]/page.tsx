@@ -51,6 +51,7 @@ export async function generateMetadata({
 
 export default async function ExperiencePage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/experiencias/[slug]">) {
   const { locale, slug } = await params;
   if (!isValidLocale(locale)) notFound();
@@ -81,6 +82,9 @@ export default async function ExperiencePage({
       dict,
     ),
   }));
+
+  const { fecha } = await searchParams;
+  const chosenId = dates.find((d) => d.id === fecha)?.id;
 
   const count = (one: string, many: string, value: number) =>
     value === 1 ? one : many.replace("{count}", String(value));
@@ -217,6 +221,8 @@ export default async function ExperiencePage({
             </Ticket>
           ) : (
             <BookingForm
+              key={chosenId}
+              chosenId={chosenId}
               experience={{
                 slug: experience.slug,
                 priceUSD: experience.priceUSD,
@@ -232,7 +238,7 @@ export default async function ExperiencePage({
                   phone: profile?.phone ?? "",
                 }
               }
-              loginHref={`/${locale}/cuenta/ingresar?redirect=${encodeURIComponent(`${detailPath}#fechas`)}`}
+              loginHref={`/${locale}/cuenta/ingresar?redirect=${encodeURIComponent(`${detailPath}${chosenId ? `?fecha=${chosenId}` : ""}#fechas`)}`}
             />
           )}
         </div>

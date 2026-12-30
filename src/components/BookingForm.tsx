@@ -41,6 +41,7 @@ export default function BookingForm({
   dates,
   account,
   loginHref,
+  chosenId = "",
 }: {
   experience: Pick<Experience, "slug" | "priceUSD" | "groupSizeMax">;
   locale: Locale;
@@ -48,12 +49,16 @@ export default function BookingForm({
   dates: BookableDate[];
   account: Account | null;
   loginHref: string;
+  // The date picked on the page they came from.
+  chosenId?: string;
 }) {
   const t = dict.booking;
   const router = useRouter();
 
-  const [departureId, setDepartureId] = useState("");
-  const [showAll, setShowAll] = useState(false);
+  const [departureId, setDepartureId] = useState(chosenId);
+  const [showAll, setShowAll] = useState(
+    dates.findIndex((d) => d.id === chosenId) >= DATES_SHOWN,
+  );
   // Looked up on every render, so it follows the dates after a refresh.
   const date = dates.find((d) => d.id === departureId && d.spotsLeft > 0);
   const maxPeople = date?.spotsLeft ?? experience.groupSizeMax;

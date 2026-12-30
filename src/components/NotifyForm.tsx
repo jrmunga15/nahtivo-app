@@ -11,7 +11,7 @@ export default function NotifyForm({
   on,
 }: {
   dict: Dictionary;
-  on: "bosque" | "rios";
+  on: "bosque" | "rios" | "crema";
 }) {
   const t = dict.home.notify;
   const [state, action, pending] = useActionState(notifyMe, { email: "" });
@@ -49,7 +49,7 @@ export default function NotifyForm({
         autoCapitalize="none"
         maxLength={254}
         defaultValue={state.email}
-        onDark
+        onDark={on !== "crema"}
         error={state.error && (messages[state.error] ?? messages.generic)}
       />
       <button
@@ -57,7 +57,9 @@ export default function NotifyForm({
         className={`min-h-14 rounded-xl px-6 font-display text-xl disabled:opacity-60 sm:mt-[34px] sm:min-h-12 sm:self-start ${
           on === "bosque"
             ? "bg-sol text-bosque hover:bg-white"
-            : "bg-bosque text-white hover:bg-white hover:text-bosque"
+            : on === "rios"
+              ? "bg-bosque text-white hover:bg-white hover:text-bosque"
+              : "bg-verde text-white hover:bg-bosque"
         }`}
       >
         {pending ? t.submitting : t.submit}
