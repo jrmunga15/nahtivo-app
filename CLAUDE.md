@@ -98,6 +98,8 @@ for admins, so send screenshots.
   `src/lib/catalog.ts`. RLS shows drafts to admins, so public lists must also
   filter by status. Guide phones and notes stay in `guide_contacts`, never in
   `guides`, which anyone can read.
+- **Missing pages answer 200 with `noindex`, not 404**, because the loading
+  screen has already been sent. Browser tests must wait for it to go away.
 - **Bookings go through `book_departure()`** in `schema.sql`, called by the
   server only. It locks the date so places can't be oversold, and holds them 30
   minutes unpaid. Places taken are always counted from `reservations`, never

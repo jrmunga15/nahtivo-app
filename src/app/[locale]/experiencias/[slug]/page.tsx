@@ -17,6 +17,7 @@ import DraftNotice from "@/components/DraftNotice";
 import ExperienceCardActions from "@/components/ExperienceCardActions";
 import ExperienceSteps from "@/components/ExperienceSteps";
 import GuideIntro from "@/components/GuideIntro";
+import ScrollToHash from "@/components/ScrollToHash";
 import Ticket from "@/components/Ticket";
 
 // What WhatsApp and Google show when someone shares the link.
@@ -102,6 +103,7 @@ export default async function ExperiencePage({
 
   return (
     <AppShell locale={locale} dict={dict}>
+      <ScrollToHash />
       {isDraft && <DraftNotice />}
 
       <GuideIntro guide={guide} locale={locale} dict={dict}>

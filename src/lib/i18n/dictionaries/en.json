@@ -356,5 +356,27 @@
       "title": "Your refund is done",
       "intro": "{name}, we’ve refunded you {amount}. Your bank may take a few days to show it."
     }
+  },
+  "loading": {
+    "outings": "Looking up the next outings…",
+    "guide": "Your guide is on the way…"
+  },
+  "errorPage": {
+    "title": "Something got stuck.",
+    "body": "It’s not your fault. Try again in a moment.",
+    "payingQuestion": "Were you paying?",
+    "payingBody": "Before you pay again, check “My account” to see if your booking already shows as paid.",
+    "retry": "Try again",
+    "account": "Go to my account",
+    "help": "Message us on WhatsApp"
+  },
+  "notFoundPage": {
+    "title": "Wrong stop.",
+    "body": "This page doesn’t exist or has moved. You’ll find the outings that are running on the home page.",
+    "today": "Today",
+    "thisPage": "This page",
+    "notLeaving": "Not leaving",
+    "seeOutings": "See the outings",
+    "meetGuides": "Meet the guides"
   }
 }

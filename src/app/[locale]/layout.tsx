@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isValidLocale, locales } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { isWaitlistMode } from "@/lib/siteMode";
+import { homePath, isWaitlistMode } from "@/lib/siteMode";
+import { whatsAppUrl } from "@/lib/social";
+import { ErrorContentProvider } from "@/components/ErrorScreen";
 import HtmlShell from "@/components/HtmlShell";
 import SiteAnalytics from "@/components/SiteAnalytics";
 
@@ -48,9 +50,21 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
 
+  const { nav, errorPage } = await getDictionary(locale);
+
   return (
     <HtmlShell lang={locale}>
-      {children}
+      <ErrorContentProvider
+        value={{
+          locale,
+          nav,
+          home: homePath(locale),
+          text: errorPage,
+          helpUrl: whatsAppUrl,
+        }}
+      >
+        {children}
+      </ErrorContentProvider>
       <SiteAnalytics />
     </HtmlShell>
   );

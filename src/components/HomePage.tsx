@@ -11,6 +11,7 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { spotsText } from "@/lib/spots";
 import AppShell from "./AppShell";
+import ScrollToHash from "./ScrollToHash";
 
 const DATES_SHOWN = 6;
 
@@ -68,21 +69,10 @@ export default async function HomePage({
 
   return (
     <AppShell locale={locale} dict={dict}>
+      <ScrollToHash />
       {notice}
 
-      <section className="bg-sol pt-10 md:pt-16">
-        <div className={container}>
-          <h1 className="max-w-5xl font-display text-[clamp(2.7rem,8.4vw,7rem)] leading-[1.02] text-balance">
-            {t.title}
-          </h1>
-          <p className="mt-6 mb-10 max-w-xl text-xl font-medium md:text-[22px]">
-            {t.subtitle}
-          </p>
-        </div>
-
-        <div id="salidas" className={`${container} max-md:px-0`}>
-          <div className="bg-bosque px-5 pt-3 pb-6 text-white md:rounded-t-2xl md:px-8">
-            <h2 className="sr-only">{t.board.title}</h2>
+      <Opening t={t}>
             {departures.length > 0 ? (
               <>
                 <div
@@ -143,9 +133,7 @@ export default async function HomePage({
                 {t.board.seeAll}
               </Link>
             )}
-          </div>
-        </div>
-      </section>
+      </Opening>
 
       {guides.length > 0 && (
         <section id="guias" className="bg-crema py-14 md:py-20">
@@ -242,6 +230,75 @@ export default async function HomePage({
           {t.howAfter}
         </p>
       </section>
+    </AppShell>
+  );
+}
+
+// The headline and the departure board, shared with the loading screen so
+// nothing moves when the dates arrive.
+function Opening({
+  t,
+  children,
+}: {
+  t: Dictionary["home"];
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="bg-sol pt-10 md:pt-16">
+      <div className={container}>
+        <h1 className="max-w-5xl font-display text-[clamp(2.7rem,8.4vw,7rem)] leading-[1.02] text-balance">
+          {t.title}
+        </h1>
+        <p className="mt-6 mb-10 max-w-xl text-xl font-medium md:text-[22px]">
+          {t.subtitle}
+        </p>
+      </div>
+
+      <div id="salidas" className={`${container} max-md:px-0`}>
+        <div className="bg-bosque px-5 pt-3 pb-6 text-white md:rounded-t-2xl md:px-8">
+          <h2 className="sr-only">{t.board.title}</h2>
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function HomeLoading({
+  locale,
+  dict,
+  notice,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+  notice?: React.ReactNode;
+}) {
+  const bar = "block h-5 rounded-md bg-white/30";
+  return (
+    <AppShell locale={locale} dict={dict} loading>
+      {notice}
+      <Opening t={dict.home}>
+        <p role="status" className="pt-5 pb-1 text-lg font-bold">
+          {dict.loading.outings}
+        </p>
+        <div
+          aria-hidden
+          className="divide-y-2 divide-dashed divide-white/25"
+        >
+          {["w-4/5", "w-3/5", "w-3/4", "w-2/3"].map((width) => (
+            <div
+              key={width}
+              className={`${boardRow} py-5 max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:gap-x-4 max-lg:gap-y-2.5`}
+            >
+              <span className={`${bar} w-28`} />
+              <span className={`${bar} w-16 max-lg:justify-self-end`} />
+              <span className={`${bar} ${width} max-lg:col-span-2`} />
+              <span className={`${bar} w-24`} />
+              <span className={`${bar} w-28 justify-self-end`} />
+            </div>
+          ))}
+        </div>
+      </Opening>
     </AppShell>
   );
 }

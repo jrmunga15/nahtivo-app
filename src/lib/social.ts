@@ -4,6 +4,8 @@ export type SocialLink = {
   icon: string;
 };
 
+export const whatsAppUrl = "https://wa.me/50370658859";
+
 export const socialLinks: SocialLink[] = [
   {
     name: "Instagram",
@@ -17,7 +19,7 @@ export const socialLinks: SocialLink[] = [
   },
   {
     name: "WhatsApp",
-    href: "https://wa.me/50370658859",
+    href: whatsAppUrl,
     icon: "💬",
   },
   {

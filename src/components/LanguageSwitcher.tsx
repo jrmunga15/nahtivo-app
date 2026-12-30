@@ -20,15 +20,15 @@ export default function LanguageSwitcher({
   const segments = pathname.split("/");
 
   const wrapperClass =
-    variant === "dark" ? "border-white/35" : "border-bosque/15";
+    variant === "dark" ? "border-white/35" : "gap-1 border-bosque/15 p-1";
   const inactiveClass =
     variant === "dark"
-      ? "text-white/55 hover:text-white"
+      ? "text-white/75 hover:text-white"
       : "text-bosque/60 hover:text-bosque";
 
   return (
     <div
-      className={`flex items-center gap-1 rounded-full border p-1 text-sm font-semibold ${wrapperClass}`}
+      className={`flex items-center rounded-full border text-sm font-semibold ${wrapperClass}`}
     >
       {locales.map((loc) => {
         const isActive = loc === locale;
@@ -39,7 +39,11 @@ export default function LanguageSwitcher({
           <Link
             key={loc}
             href={href}
-            className={`rounded-full px-2 py-1 sm:px-3 transition-colors ${
+            className={`rounded-full transition-colors ${
+              variant === "dark"
+                ? "flex min-h-11 min-w-11 items-center justify-center text-[15px]"
+                : "px-2 py-1 sm:px-3"
+            } ${
               isActive ? "bg-verde text-white" : inactiveClass
             }`}
             aria-current={isActive ? "true" : undefined}

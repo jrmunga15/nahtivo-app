@@ -356,5 +356,27 @@
       "title": "Tu devolución está hecha",
       "intro": "{name}, ya hicimos la devolución de {amount}. Tu banco puede tardar unos días en mostrarla."
     }
+  },
+  "loading": {
+    "outings": "Buscando las próximas salidas…",
+    "guide": "Ya viene tu guía…"
+  },
+  "errorPage": {
+    "title": "Algo se nos trabó.",
+    "body": "No es culpa tuya. Probá otra vez en un momento.",
+    "payingQuestion": "¿Estabas pagando?",
+    "payingBody": "Antes de pagar otra vez, revisá en “Mi cuenta” si tu reserva ya aparece como pagada.",
+    "retry": "Probar otra vez",
+    "account": "Ir a mi cuenta",
+    "help": "Escribinos por WhatsApp"
+  },
+  "notFoundPage": {
+    "title": "Por aquí no es.",
+    "body": "Esta página no existe o cambió de dirección. Las salidas que sí están en pie las encontrás en el inicio.",
+    "today": "Hoy",
+    "thisPage": "Esta página",
+    "notLeaving": "No sale",
+    "seeOutings": "Ver las salidas",
+    "meetGuides": "Conocer a los guías"
   }
 }

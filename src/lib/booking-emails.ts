@@ -14,14 +14,12 @@ import {
   guideShareUSD,
   money,
 } from "@/lib/policy";
-import { socialLinks } from "@/lib/social";
+import { whatsAppUrl } from "@/lib/social";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 
 export type BookingEvent = "paid" | "cancelled" | "refunded";
 
 const SITE_URL = "https://www.nahtivo.com";
-const helpUrl =
-  socialLinks.find((link) => link.name === "WhatsApp")?.href ?? SITE_URL;
 
 // Call it inside after(): it runs once the response is out, and only logs if
 // something goes wrong.
@@ -102,7 +100,7 @@ async function sendToTraveler(b: Booking, event: BookingEvent) {
       outro: copy.outro && fill(copy.outro),
       buttons: [
         { label: t.account, href: `${SITE_URL}/${locale}/cuenta` },
-        { label: t.help, href: helpUrl },
+        { label: t.help, href: whatsAppUrl },
       ],
     }),
   });

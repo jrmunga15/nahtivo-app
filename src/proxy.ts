@@ -13,6 +13,14 @@ export async function proxy(request: NextRequest) {
     localePage !== null &&
     !waitlistAllowedPages.test(localePage[2]);
 
+  // An address without a language, like /tours: try it in Spanish, where a
+  // wrong one gets our own "not found" page. "." and "_" are files and Vercel.
+  if (/^\/(?!(?:es|en|admin|api)(?:\/|$))[^/._-][^.]*$/.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/es${pathname}`;
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
