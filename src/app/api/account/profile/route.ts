@@ -30,7 +30,7 @@ export async function PATCH(request: Request) {
     .from("profiles")
     .update({
       full_name: String(fullName).trim(),
-      phone: String(phone).trim(),
+      phone: String(phone ?? "").trim() || null,
     })
     .eq("id", user.id);
 

@@ -146,18 +146,13 @@
   "account": {
     "signUp": {
       "title": "Creá tu cuenta",
-      "subtitle": "Guardá tus datos y el historial de tus reservas.",
+      "subtitle": "Para tener tus salidas en un solo lugar y no escribir tus datos cada vez.",
       "fullNameLabel": "Nombre completo",
       "emailLabel": "Correo electrónico",
-      "phoneLabel": "Teléfono",
       "passwordLabel": "Contraseña",
-      "confirmPasswordLabel": "Confirmá tu contraseña",
-      "submit": "Crear cuenta",
-      "submitting": "Creando cuenta...",
-      "haveAccount": "¿Ya tenés cuenta?",
-      "logInLink": "Ingresá acá",
-      "checkEmailTitle": "Revisá tu correo",
-      "checkEmailBody": "Te enviamos un enlace para confirmar tu cuenta antes de poder ingresar.",
+      "submit": "Crear mi cuenta",
+      "submitting": "Creando tu cuenta…",
+      "haveAccount": "Ya tengo cuenta: ingresar",
       "errors": {
         "required": "Falta llenar este campo.",
         "invalidEmail": "Este correo no parece completo. Revisalo.",
@@ -165,11 +160,27 @@
         "invalidPhone": "Escribí un teléfono con al menos 7 números.",
         "generic": "Algo salió mal. Intentá de nuevo.",
         "shortPassword": "Usá al menos 8 caracteres.",
-        "passwordMismatch": "No es igual a la de arriba. Escribila otra vez.",
-        "emailInUse": "Ya hay una cuenta con este correo. Ingresá con el enlace de abajo.",
         "longPassword": "Usá una más corta: hasta 70 caracteres."
       },
-      "passwordHint": "Al menos 8 caracteres."
+      "emailHint": "Si ya reservaste con este correo, esa reserva aparece sola en tu cuenta.",
+      "sentTitle": "Revisá tu correo",
+      "sentBody": "Mandamos un enlace a {email}. Tocalo para terminar de crear tu cuenta.",
+      "fixEmail": "Corregir mi correo",
+      "confirmEmail": {
+        "subject": "Confirmá tu correo para entrar a Nahtivo",
+        "title": "Falta un paso, {name}",
+        "titleNoName": "Falta un paso",
+        "intro": "Tocá el botón para confirmar que este correo es tuyo y entrar a tu cuenta.",
+        "button": "Confirmar mi correo",
+        "note": "El enlace vence en una hora.\n\n¿No fuiste vos? No hagás nada: la cuenta no se activa."
+      },
+      "existsEmail": {
+        "subject": "Ya tenés cuenta en Nahtivo",
+        "title": "Ya tenés cuenta",
+        "intro": "Alguien quiso crear una cuenta con este correo, pero ya existe una. Si fuiste vos, solo ingresá.",
+        "button": "Ingresar",
+        "note": "¿No te acordás de tu contraseña? En esa pantalla tocá “Olvidé mi contraseña”.\n\n¿No fuiste vos? No hagás nada: tu cuenta sigue igual."
+      }
     },
     "signIn": {
       "title": "Ingresá a tu cuenta",
@@ -180,7 +191,7 @@
       "submitting": "Ingresando...",
       "errors": {
         "invalidCredentials": "El correo o la contraseña no coinciden. Revisá los dos.",
-        "emailNotConfirmed": "Falta confirmar este correo. Abrí el enlace que te mandamos.",
+        "emailNotConfirmed": "Este correo no está confirmado todavía. Abrí el enlace que te mandamos o, si ya no sirve, tocá “Olvidé mi contraseña”.",
         "tooMany": "Probaste demasiadas veces. Esperá unos minutos.",
         "generic": "Algo salió mal. Intentá de nuevo."
       },
@@ -189,29 +200,46 @@
       "findBooking": "Reservé sin cuenta: buscar mi reserva"
     },
     "dashboard": {
-      "title": "Mi cuenta",
-      "profileTitle": "Tus datos",
-      "editProfile": "Guardar cambios",
-      "savingProfile": "Guardando...",
-      "profileSaved": "Datos actualizados.",
-      "reservationsTitle": "Tus reservas",
-      "noReservations": "Todavía no tenés reservas.",
-      "exploreCta": "Ver experiencias",
-      "logOut": "Cerrar sesión",
-      "statusPaid": "Pagada",
-      "statusPending": "Pendiente de pago",
-      "payNow": "Pagar ahora",
+      "hello": "Hola, {name}.",
+      "helloNoName": "Hola.",
+      "leadNext": "Tu próxima salida es el {day}.",
+      "leadToday": "Tu próxima salida es hoy.",
+      "leadPending": "Tenés una reserva sin terminar.",
+      "leadEmpty": "Todavía no tenés salidas. Elegí un día y conocé primero a la persona que te va a llevar.",
+      "leadNothingNext": "No tenés salidas por venir. Elegí un día y conocé primero a la persona que te va a llevar.",
+      "ready": "Tu cuenta está lista.",
+      "unpaid": "Falta pagar",
+      "heldUntil": "Te guardamos el lugar hasta las {time}",
+      "heldUntilOne": "Te guardamos el lugar hasta la {time}",
+      "alreadyPaid": "¿Ya pagaste? No pagués otra vez: esta página cambia sola.",
+      "openBooking": "Abrir mi reserva",
+      "openBookingHint": "Ahí está tu código, el calendario y cómo cancelar.",
+      "othersTitle": "Anteriores y canceladas",
+      "statusPast": "Ya pasó",
       "statusExpired": "Venció sin pagar",
       "statusCancelled": "Cancelada",
-      "cancelOpen": "Cancelar reserva",
-      "cancelFree": "Te devolvemos {amount}.",
-      "cancelLate": "Faltan menos de 48 horas para la salida, así que no hay devolución. Si cancelás, perdés {amount}.",
-      "cancelConfirm": "Sí, cancelar mi reserva",
       "refundPending": "Te vamos a devolver {amount}",
       "refundDone": "Te devolvimos {amount}",
       "refundNone": "Sin devolución",
-      "cancelFailed": "No pudimos cancelar tu reserva. Revisá cómo quedó aquí abajo e intentá de nuevo.",
-      "cancelDone": "Tu reserva quedó cancelada."
+      "bookedBefore": "¿Ya habías reservado?",
+      "bookedBeforeBody": "Las reservas hechas con {email} aparecen aquí solas. Si usaste otro correo, buscala con ese.",
+      "findBooking": "Buscar mi reserva",
+      "profileTitle": "Tus datos",
+      "nameRow": "Nombre",
+      "phoneLabel": "Teléfono",
+      "emailRow": "Correo",
+      "noPhone": "Te lo pedimos al reservar",
+      "profileUse": "Los usamos para llenar tu próxima reserva.",
+      "editProfile": "Cambiar mis datos",
+      "saveProfile": "Guardar mis datos",
+      "savingProfile": "Guardando…",
+      "keepProfile": "Dejarlos como estaban",
+      "profileSaved": "Listo, guardamos tus datos.",
+      "changeEmail": "Para cambiarlo, escribinos por WhatsApp",
+      "changePassword": "Cambiar mi contraseña",
+      "logOut": "Cerrar sesión",
+      "loadingTitle": "Abriendo tu cuenta…",
+      "loadingBody": "Un momento, estamos buscando tus salidas."
     },
     "password": {
       "show": "Mostrar",
@@ -251,6 +279,25 @@
         "button": "Poner contraseña nueva",
         "note": "El enlace vence en una hora y sirve una sola vez.\n\n¿No fuiste vos? No hagás nada: tu contraseña sigue igual."
       }
+    },
+    "error": {
+      "title": "No pudimos abrir tus salidas",
+      "body": "Tus reservas siguen guardadas: el problema es de esta página. Probá otra vez en un momento.",
+      "leaving": "¿Salís hoy o mañana? Buscá el correo con tu reserva o escribinos."
+    },
+    "confirm": {
+      "title": "Confirmá tu correo",
+      "body": "Es para la cuenta {email}.",
+      "submit": "Confirmar y entrar",
+      "submitting": "Abriendo tu cuenta…",
+      "notYou": "¿No creaste esta cuenta? Cerrá esta página y no pasa nada.",
+      "openingTitle": "Abriendo tu cuenta…",
+      "openingBody": "Un momento, estamos confirmando tu correo.",
+      "oldBody": "Vence en una hora y se usa una sola vez. Podemos mandarte otro a {email}: si te llegaron varios, abrí el más nuevo.",
+      "startOver": "Crear la cuenta de nuevo",
+      "brokenBody": "Puede que esté incompleto. Abrilo otra vez desde el correo o creá la cuenta de nuevo.",
+      "doneTitle": "Tu correo ya está confirmado",
+      "doneBody": "Ingresá con tu correo y tu contraseña."
     }
   },
   "footer": {

@@ -127,9 +127,10 @@ for admins, so send screenshots.
   Refunds are made by hand in Wompi's panel, then marked in `/admin`.
 - **An email must never break a booking:** send with `after()`. They come from
   `hola@nahtivo.com` (Jose, 2026-12-30). `/admin/conexiones` tests every key.
-- **Password links** (`password-reset.ts`): opening one must not spend it, since
-  email scanners open links. Without Resend, "Olvidé mi contraseña" is hidden.
-- **Environment variables** live in Vercel and `.env.local`, never in git:
+- **Emailed links** (`password-reset.ts`, `sign-up.ts`): opening one must not
+  spend it (scanners do), and changing a password cancels the ones already sent.
+- **Server pages can't read constants from `"use client"` files**: they break.
+- **Environment variables** (Vercel and `.env.local`, never git):
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `WOMPI_APP_ID`, `WOMPI_API_SECRET`,
   `WOMPI_NOTIFY_EMAILS`, `RESEND_API_KEY`, `EMAIL_FROM`, `NOTIFY_EMAILS`,
@@ -145,5 +146,4 @@ one line what changed. Update it when:
 - something about the code cost time and would surprise the next session
 - a line here is no longer true: fix or delete it
 
-Leave out task status, change history, secrets, and anything obvious from the
-code. Keep it under 150 lines: trim before adding.
+Leave out task status, history, secrets and the obvious. Keep it under 150 lines.

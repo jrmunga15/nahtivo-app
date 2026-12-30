@@ -151,6 +151,15 @@ export async function POST(request: Request) {
     );
   }
 
+  // Asked for only once: the account keeps it for the next booking.
+  if (user && !profile?.phone) {
+    const { error } = await admin
+      .from("profiles")
+      .update({ phone: String(phone).trim() })
+      .eq("id", user.id);
+    if (error) console.error("Could not save the phone", error);
+  }
+
   try {
     const { data: departure } = await admin
       .from("departures")

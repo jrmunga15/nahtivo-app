@@ -44,7 +44,13 @@ export function formatTime(time: string, locale: Locale) {
 export const startsAt = (day: string, time: string) =>
   new Date(`${day}T${time}-06:00`);
 
+const toLocal = (moment: Date) =>
+  new Date(moment.getTime() - 6 * 3_600_000).toISOString();
+
+export const localTime = (moment: Date, locale: Locale) =>
+  formatTime(toLocal(moment).slice(11, 19), locale);
+
 export function formatMoment(moment: Date, locale: Locale) {
-  const local = new Date(moment.getTime() - 6 * 3_600_000).toISOString();
+  const local = toLocal(moment);
   return `${formatDay(local.slice(0, 10), locale)}, ${formatTime(local.slice(11, 19), locale)}`;
 }

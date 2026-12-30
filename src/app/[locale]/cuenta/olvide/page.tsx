@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import AskResetForm from "@/components/account/AskResetForm";
+import { getCurrentUser } from "@/lib/account";
 import { afterLogin, loginPath } from "@/lib/contact";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isValidLocale } from "@/lib/i18n/config";
@@ -25,7 +26,10 @@ export default async function ForgotPasswordPage({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
   const redirectTo = afterLogin((await searchParams).redirect, locale);
-  const dict = await getDictionary(locale);
+  const [dict, { user }] = await Promise.all([
+    getDictionary(locale),
+    getCurrentUser(),
+  ]);
 
   return (
     <AppShell locale={locale} dict={dict}>
@@ -33,6 +37,7 @@ export default async function ForgotPasswordPage({
         locale={locale}
         dict={dict}
         redirectTo={redirectTo}
+        email={user?.email}
         loginHref={loginPath(redirectTo, locale)}
       />
     </AppShell>

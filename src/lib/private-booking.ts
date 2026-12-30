@@ -33,6 +33,19 @@ export async function getBookingByKey(value: unknown) {
   return data;
 }
 
+// Only after checking that this person is signed in: it skips the database's
+// own rules, so an outing taken off the site still shows who leads it.
+export async function getBookingsOf(userId: string) {
+  const { data } = await getSupabaseAdminClient()
+    .from("reservations")
+    .select(BOOKING_SELECT)
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false })
+    .returns<Booking[]>()
+    .throwOnError();
+  return data ?? [];
+}
+
 export const hasStarted = (b: Booking) =>
   b.start_time !== null &&
   startsAt(b.reservation_date, b.start_time) <= new Date();

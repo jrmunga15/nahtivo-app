@@ -1,9 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import AccountScreen, {
-  accountButton,
-} from "@/components/account/AccountScreen";
+import AccountScreen from "@/components/account/AccountScreen";
+import { accountButton } from "@/components/account/styles";
 import AskResetForm from "@/components/account/AskResetForm";
 import PasswordField from "@/components/account/PasswordField";
 import { useFocusOnError } from "@/lib/focus-field";

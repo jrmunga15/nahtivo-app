@@ -50,7 +50,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
 
-  const { nav, errorPage } = await getDictionary(locale);
+  const { nav, errorPage, account } = await getDictionary(locale);
 
   return (
     <HtmlShell lang={locale}>
@@ -60,6 +60,7 @@ export default async function LocaleLayout({
           nav,
           home: homePath(locale),
           text: errorPage,
+          accountText: account.error,
           helpUrl: whatsAppUrl,
         }}
       >

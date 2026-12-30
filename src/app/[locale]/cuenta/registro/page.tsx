@@ -1,10 +1,20 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { isValidLocale } from "@/lib/i18n/config";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getCurrentUser } from "@/lib/account";
-import { safeRedirect } from "@/lib/contact";
 import AppShell from "@/components/AppShell";
 import SignUpForm from "@/components/account/SignUpForm";
+import { getCurrentUser } from "@/lib/account";
+import { loginPath, safeRedirect } from "@/lib/contact";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { isValidLocale } from "@/lib/i18n/config";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/cuenta/registro">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isValidLocale(locale)) return {};
+  const { account } = await getDictionary(locale);
+  return { title: `${account.signUp.title} | Nahtivo` };
+}
 
 export default async function SignUpPage({
   params,
@@ -12,37 +22,23 @@ export default async function SignUpPage({
 }: PageProps<"/[locale]/cuenta/registro">) {
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
-
-  const search = await searchParams;
-  const redirectTo = safeRedirect(search.redirect, `/${locale}/cuenta`);
+  const redirectTo = safeRedirect(
+    (await searchParams).redirect,
+    `/${locale}/cuenta`,
+  );
 
   const { user } = await getCurrentUser();
   if (user) redirect(redirectTo);
-
   const dict = await getDictionary(locale);
-  const t = dict.account.signUp;
-
-  const loginHref = `/${locale}/cuenta/ingresar${
-    redirectTo !== `/${locale}/cuenta`
-      ? `?redirect=${encodeURIComponent(redirectTo)}`
-      : ""
-  }`;
 
   return (
     <AppShell locale={locale} dict={dict}>
-      <div className="mx-auto w-full max-w-sm px-5 py-14">
-        <h1 className="font-heading text-2xl font-extrabold text-bosque">
-          {t.title}
-        </h1>
-        <p className="mt-2 text-lg text-bosque/80">{t.subtitle}</p>
-        <div className="mt-6">
-          <SignUpForm
-            dict={dict}
-            redirectTo={redirectTo}
-            loginHref={loginHref}
-          />
-        </div>
-      </div>
+      <SignUpForm
+        locale={locale}
+        dict={dict}
+        redirectTo={redirectTo}
+        loginHref={loginPath(redirectTo, locale)}
+      />
     </AppShell>
   );
 }

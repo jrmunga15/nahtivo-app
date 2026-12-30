@@ -146,18 +146,13 @@
   "account": {
     "signUp": {
       "title": "Create your account",
-      "subtitle": "Save your details and your reservation history.",
+      "subtitle": "Keep your outings in one place and skip typing your details every time.",
       "fullNameLabel": "Full name",
       "emailLabel": "Email",
-      "phoneLabel": "Phone",
       "passwordLabel": "Password",
-      "confirmPasswordLabel": "Confirm your password",
-      "submit": "Create account",
-      "submitting": "Creating account...",
-      "haveAccount": "Already have an account?",
-      "logInLink": "Log in here",
-      "checkEmailTitle": "Check your email",
-      "checkEmailBody": "We sent you a link to confirm your account before you can log in.",
+      "submit": "Create my account",
+      "submitting": "Creating your account…",
+      "haveAccount": "I have an account: log in",
       "errors": {
         "required": "Please fill this in.",
         "invalidEmail": "This email doesn’t look complete. Please check it.",
@@ -165,11 +160,27 @@
         "invalidPhone": "Enter a phone number with at least 7 digits.",
         "generic": "Something went wrong. Please try again.",
         "shortPassword": "Use at least 8 characters.",
-        "passwordMismatch": "This doesn’t match the one above. Type it again.",
-        "emailInUse": "There’s already an account with this email. Log in with the link below.",
         "longPassword": "Use a shorter one: up to 70 characters."
       },
-      "passwordHint": "At least 8 characters."
+      "emailHint": "If you already booked with this email, that booking shows up in your account by itself.",
+      "sentTitle": "Check your email",
+      "sentBody": "We sent a link to {email}. Tap it to finish creating your account.",
+      "fixEmail": "Fix my email",
+      "confirmEmail": {
+        "subject": "Confirm your email to get into Nahtivo",
+        "title": "One step left, {name}",
+        "titleNoName": "One step left",
+        "intro": "Tap the button to confirm this email is yours and get into your account.",
+        "button": "Confirm my email",
+        "note": "The link expires in an hour.\n\nWasn’t you? Do nothing: the account won’t be activated."
+      },
+      "existsEmail": {
+        "subject": "You already have a Nahtivo account",
+        "title": "You already have an account",
+        "intro": "Someone tried to create an account with this email, but there already is one. If it was you, just log in.",
+        "button": "Log in",
+        "note": "Don’t remember your password? On that screen, tap “I forgot my password”.\n\nWasn’t you? Do nothing: your account stays the same."
+      }
     },
     "signIn": {
       "title": "Log in to your account",
@@ -180,7 +191,7 @@
       "submitting": "Logging in...",
       "errors": {
         "invalidCredentials": "The email or password doesn’t match. Please check both.",
-        "emailNotConfirmed": "This email isn’t confirmed yet. Open the link we sent you.",
+        "emailNotConfirmed": "This email isn’t confirmed yet. Open the link we sent you or, if it no longer works, tap “I forgot my password”.",
         "tooMany": "Too many tries. Wait a few minutes.",
         "generic": "Something went wrong. Please try again."
       },
@@ -189,29 +200,46 @@
       "findBooking": "I booked without an account: find my booking"
     },
     "dashboard": {
-      "title": "My account",
-      "profileTitle": "Your details",
-      "editProfile": "Save changes",
-      "savingProfile": "Saving...",
-      "profileSaved": "Details updated.",
-      "reservationsTitle": "Your reservations",
-      "noReservations": "You don't have any reservations yet.",
-      "exploreCta": "See experiences",
-      "logOut": "Log out",
-      "statusPaid": "Paid",
-      "statusPending": "Payment pending",
-      "payNow": "Pay now",
+      "hello": "Hi, {name}.",
+      "helloNoName": "Hi there.",
+      "leadNext": "Your next outing is {day}.",
+      "leadToday": "Your next outing is today.",
+      "leadPending": "You have a booking to finish.",
+      "leadEmpty": "You don’t have any outings yet. Pick a day and first meet the person who’ll take you.",
+      "leadNothingNext": "You have no outings coming up. Pick a day and first meet the person who’ll take you.",
+      "ready": "Your account is ready.",
+      "unpaid": "Not paid yet",
+      "heldUntil": "We’re holding your spot until {time}",
+      "heldUntilOne": "We’re holding your spot until {time}",
+      "alreadyPaid": "Already paid? Don’t pay again: this page updates by itself.",
+      "openBooking": "Open my booking",
+      "openBookingHint": "It has your code, the calendar and how to cancel.",
+      "othersTitle": "Past and cancelled",
+      "statusPast": "Past",
       "statusExpired": "Expired, not paid",
       "statusCancelled": "Cancelled",
-      "cancelOpen": "Cancel booking",
-      "cancelFree": "We’ll refund you {amount}.",
-      "cancelLate": "The outing is less than 48 hours away, so there is no refund. If you cancel, you lose {amount}.",
-      "cancelConfirm": "Yes, cancel my booking",
       "refundPending": "We’ll refund you {amount}",
       "refundDone": "We refunded you {amount}",
       "refundNone": "No refund",
-      "cancelFailed": "We couldn’t cancel your booking. Check its status below and try again.",
-      "cancelDone": "Your booking is cancelled."
+      "bookedBefore": "Booked before?",
+      "bookedBeforeBody": "Bookings made with {email} show up here by themselves. If you used another email, look it up with that one.",
+      "findBooking": "Find my booking",
+      "profileTitle": "Your details",
+      "nameRow": "Name",
+      "phoneLabel": "Phone",
+      "emailRow": "Email",
+      "noPhone": "We’ll ask when you book",
+      "profileUse": "We use them to fill in your next booking.",
+      "editProfile": "Change my details",
+      "saveProfile": "Save my details",
+      "savingProfile": "Saving…",
+      "keepProfile": "Leave them as they were",
+      "profileSaved": "Done, your details are saved.",
+      "changeEmail": "To change it, message us on WhatsApp",
+      "changePassword": "Change my password",
+      "logOut": "Log out",
+      "loadingTitle": "Opening your account…",
+      "loadingBody": "One moment, we’re looking up your outings."
     },
     "password": {
       "show": "Show",
@@ -251,6 +279,25 @@
         "button": "Set new password",
         "note": "The link expires in an hour and works once.\n\nWasn’t you? Do nothing: your password stays the same."
       }
+    },
+    "error": {
+      "title": "We couldn’t open your outings",
+      "body": "Your bookings are still saved: the problem is this page. Try again in a moment.",
+      "leaving": "Going today or tomorrow? Look for the email with your booking or message us."
+    },
+    "confirm": {
+      "title": "Confirm your email",
+      "body": "This is for the account {email}.",
+      "submit": "Confirm and log in",
+      "submitting": "Opening your account…",
+      "notYou": "Didn’t create this account? Close this page and nothing happens.",
+      "openingTitle": "Opening your account…",
+      "openingBody": "One moment, we’re confirming your email.",
+      "oldBody": "Links expire in an hour and work once. We can send another one to {email}: if you got several, open the newest.",
+      "startOver": "Create the account again",
+      "brokenBody": "It may be incomplete. Open it again from the email or create the account again.",
+      "doneTitle": "Your email is already confirmed",
+      "doneBody": "Log in with your email and password."
     }
   },
   "footer": {

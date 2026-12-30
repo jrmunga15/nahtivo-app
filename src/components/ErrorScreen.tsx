@@ -13,6 +13,7 @@ type ErrorContent = {
   home: string;
   nav: Dictionary["nav"];
   text: Dictionary["errorPage"];
+  accountText: Dictionary["account"]["error"];
   helpUrl: string;
 };
 
@@ -21,10 +22,17 @@ type ErrorContent = {
 const Content = createContext<ErrorContent | null>(null);
 export const ErrorContentProvider = Content.Provider;
 
-export default function ErrorScreen({ retry }: { retry: () => void }) {
+export default function ErrorScreen({
+  retry,
+  account = false,
+}: {
+  retry: () => void;
+  // On the account page, where the worry is whether the bookings are safe.
+  account?: boolean;
+}) {
   const content = useContext(Content);
   if (!content) return null;
-  const { locale, home, nav, text: t, helpUrl } = content;
+  const { locale, home, nav, text: t, accountText, helpUrl } = content;
   const button =
     "inline-flex min-h-14 items-center justify-center rounded-xl px-7 font-display text-xl";
 
@@ -40,11 +48,19 @@ export default function ErrorScreen({ retry }: { retry: () => void }) {
           className="mx-auto w-full max-w-[1160px] px-5 sm:px-8"
         >
           <h1 className="font-display text-[clamp(2.7rem,8.4vw,6rem)] leading-[1.02] text-balance">
-            {t.title}
+            {account ? accountText.title : t.title}
           </h1>
-          <p className="mt-6 max-w-xl text-xl">{t.body}</p>
+          <p className="mt-6 max-w-xl text-xl">
+            {account ? accountText.body : t.body}
+          </p>
           <p className="mt-3 max-w-xl text-xl">
-            <strong>{t.payingQuestion}</strong> {t.payingBody}
+            {account ? (
+              accountText.leaving
+            ) : (
+              <>
+                <strong>{t.payingQuestion}</strong> {t.payingBody}
+              </>
+            )}
           </p>
           <div className="mt-8 flex flex-wrap gap-3.5">
             <button

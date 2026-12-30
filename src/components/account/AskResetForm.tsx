@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import Field from "@/components/Field";
-import AccountScreen, {
-  accountButton,
-  accountLink,
-} from "@/components/account/AccountScreen";
+import AccountScreen from "@/components/account/AccountScreen";
+import { accountButton, accountLink, accountSecondButton } from "@/components/account/styles";
 import { useFocusOnError } from "@/lib/focus-field";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
@@ -20,6 +18,8 @@ type Props = {
   loginHref: string;
   // Opened from a link that no longer works.
   badLink?: boolean;
+  // Filled in for someone who is signed in.
+  email?: string;
   focusTitle?: boolean;
 };
 
@@ -42,12 +42,13 @@ function AskReset({
   redirectTo,
   loginHref,
   badLink = false,
+  email = "",
   focusTitle = false,
   startOver,
 }: Props & { startOver: () => void }) {
   const t = dict.account.reset;
   const [state, action, pending] = useActionState(askForReset, {
-    email: "",
+    email,
     sent: 0,
   });
   useFocusOnError("reset-email", state);
@@ -82,7 +83,7 @@ function AskReset({
           <input type="hidden" name="email" value={state.email} />
           <button
             disabled={pending}
-            className="mt-5 min-h-14 w-full rounded-xl border-4 border-bosque bg-white px-6 font-display text-xl hover:bg-crema disabled:opacity-60"
+            className={`mt-5 ${accountSecondButton}`}
           >
             {pending ? t.sending : t.sendAgain}
           </button>

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Field from "@/components/Field";
-import { accountButton, accountLink } from "@/components/account/AccountScreen";
+import { accountButton, accountLink } from "@/components/account/styles";
 import PasswordField from "@/components/account/PasswordField";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { cleanEmail, emailError } from "@/lib/contact";
