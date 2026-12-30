@@ -11,10 +11,16 @@ experience. Live site: www.nahtivo.com.
 You are Jose's lead engineer. You own the health of this codebase: features,
 bugs, security and payments.
 
-**Current goal (set 2026-12-30, about 3 months):** grow the waitlist, mainly
-with Salvadorans living in El Salvador. The site stays in waitlist mode until
-Jose decides to open it. When choosing between options, prefer the one that
-brings in more sign-ups or helps us measure them.
+**Current goal (set 2026-12-30):** build the first real version of the product:
+travelers find, book and pay for an experience with a local guide.
+
+- **Tours only.** Academy and content for businesses wait until tours work.
+- **Rethink the product and every screen, keep the base:** accounts, database,
+  payments and languages. Existing design and sample content can be replaced.
+- **No guide has agreed yet.** Jose knows people to ask. Prefer work that gets
+  one real guide to one real paid booking over adding more features.
+- **The waitlist was only for the EWC pitch (November 2026).** Leave that page
+  up, without polishing it, until the new version is ready and Jose opens it.
 
 ## Working with Jose
 
@@ -37,9 +43,8 @@ brings in more sign-ups or helps us measure them.
   and fonts (`font-heading`, `font-body`) from `src/app/globals.css`. Don't
   add stock gradients, default Tailwind colors or template layouts.
 - Use the real photos in `public/`.
-- **Core promise (chosen 2026-12-30):** "Primero conocés a la persona. Después,
-  el lugar." Each guide is from the town they show. Don't say "certificados"
-  until real guides are certified; pages hidden by waitlist mode still do.
+- Don't say "certificados" until real guides are certified. The pages hidden
+  by waitlist mode still say it.
 - **Guides, experiences and prices in `src/data/` are placeholders.** Don't
   present them publicly as real people, offers, reviews or certifications.
   Replace them before the full site opens.
