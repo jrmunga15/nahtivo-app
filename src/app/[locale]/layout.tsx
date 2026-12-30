@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isValidLocale, locales } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isWaitlistMode } from "@/lib/siteMode";
+import HtmlShell from "@/components/HtmlShell";
 import SiteAnalytics from "@/components/SiteAnalytics";
 
 export function generateStaticParams() {
@@ -21,6 +22,7 @@ export async function generateMetadata({
     : meta.description;
 
   return {
+    metadataBase: new URL("https://www.nahtivo.com"),
     title: meta.title,
     description,
     openGraph: {
@@ -47,9 +49,9 @@ export default async function LocaleLayout({
   if (!isValidLocale(locale)) notFound();
 
   return (
-    <>
+    <HtmlShell lang={locale}>
       {children}
       <SiteAnalytics />
-    </>
+    </HtmlShell>
   );
 }

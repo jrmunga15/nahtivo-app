@@ -19,22 +19,22 @@ export default async function Header({
 
   return (
     <header className="sticky top-0 z-10 border-b border-bosque/10 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href={`/${locale}`} className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <Link href={`/${locale}`} className="flex shrink-0 items-center gap-3">
           <Image
             src="/nahtivo-logo.png"
             alt="Nahtivo"
             width={130}
             height={29}
-            className="h-7 w-auto"
+            className="h-6 w-auto sm:h-7"
             priority
           />
-          <span className="hidden text-sm text-verde sm:inline">
+          <span className="hidden text-sm text-verde xl:inline">
             {dict.brand.tagline}
           </span>
         </Link>
-        <nav className="flex items-center gap-6">
-          <div className="hidden items-center gap-6 sm:flex">
+        <nav className="flex items-center gap-2 whitespace-nowrap sm:gap-6">
+          <div className="hidden items-center gap-6 lg:flex">
             {links.map((link) => (
               <Link
                 key={link.href}
@@ -47,7 +47,7 @@ export default async function Header({
           </div>
           <Link
             href={`/${locale}/tours`}
-            className="text-sm font-semibold text-bosque hover:text-verde sm:hidden"
+            className="text-sm font-semibold text-bosque hover:text-verde max-sm:hidden lg:hidden"
           >
             {dict.nav.catalog}
           </Link>
@@ -73,7 +73,7 @@ export default async function Header({
           ) : (
             <Link
               href={`/${locale}/cuenta/ingresar`}
-              className="rounded-full bg-verde px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+              className="rounded-full bg-verde px-3 py-2 sm:px-4 text-sm font-semibold text-white hover:opacity-90"
             >
               {dict.nav.logIn}
             </Link>

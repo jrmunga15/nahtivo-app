@@ -55,6 +55,9 @@ brings in more sign-ups or helps us measure them.
 - **Waitlist mode is on unless `WAITLIST_MODE=off`.** While on, `src/proxy.ts`
   redirects every localized page except the home, terms and privacy pages. To
   work on the rest, put `WAITLIST_MODE=off` in `.env.local`.
+- **There are two root layouts**, `[locale]/layout.tsx` and `admin/layout.tsx`,
+  so `<html lang>` can match the language. Shared markup is in `HtmlShell.tsx`;
+  don't add `src/app/layout.tsx` back.
 - **All interface text lives in both** `src/lib/i18n/dictionaries/es.json` and
   `en.json`. Add every key to both.
 - **Database changes are manual.** `supabase/schema.sql` must stay safe to

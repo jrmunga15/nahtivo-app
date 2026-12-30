@@ -39,7 +39,7 @@ export default function LanguageSwitcher({
           <Link
             key={loc}
             href={href}
-            className={`rounded-full px-3 py-1 transition-colors ${
+            className={`rounded-full px-2 py-1 sm:px-3 transition-colors ${
               isActive ? "bg-verde text-white" : inactiveClass
             }`}
             aria-current={isActive ? "true" : undefined}
