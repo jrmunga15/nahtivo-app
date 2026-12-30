@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cleanEmail } from "@/lib/contact";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 
 export async function POST(request: Request) {
@@ -16,14 +17,25 @@ export async function POST(request: Request) {
 
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase.auth.signInWithPassword({
-    email,
+    email: cleanEmail(email),
     password,
   });
 
   if (error) {
+    // Only blame the password when it was the password: Supabase also fails
+    // when it is down or gets too many tries.
+    const code =
+      error.code === "invalid_credentials"
+        ? "invalidCredentials"
+        : error.code === "email_not_confirmed"
+          ? "emailNotConfirmed"
+          : error.status === 429
+            ? "tooMany"
+            : "generic";
+    if (code === "generic") console.error("Login failed", error.code);
     return NextResponse.json(
-      { ok: false, error: "invalidCredentials" },
-      { status: 401 },
+      { ok: false, error: code },
+      { status: code === "generic" ? 500 : code === "tooMany" ? 429 : 401 },
     );
   }
 

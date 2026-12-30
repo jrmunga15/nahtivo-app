@@ -24,12 +24,12 @@ export default function SiteFooter({
             height={28}
             className="h-7 w-auto"
           />
-          <p className="mt-3 max-w-xs text-sm text-white/60">
+          <p className="mt-3 max-w-xs text-base text-white/80">
             {dict.footer.tagline}
           </p>
           {socialLinks.length > 0 && (
             <div className="mt-4">
-              <p className="mb-2 text-xs font-bold tracking-wide text-white/60 uppercase">
+              <p className="mb-2 text-[15px] font-bold tracking-wide text-white/80 uppercase">
                 {t.followUs}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -41,9 +41,9 @@ export default function SiteFooter({
                       href={social.href}
                       target={isExternal ? "_blank" : undefined}
                       rel={isExternal ? "noopener noreferrer" : undefined}
-                      className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/80 transition-colors hover:border-acento hover:text-acento"
+                      className="flex items-center min-h-11 rounded-full border border-white/35 px-4 text-[15px] font-semibold text-white/80 transition-colors hover:border-acento hover:text-acento"
                     >
-                      {social.name}
+                      {social.href.startsWith("tel:") ? t.call : social.name}
                     </a>
                   );
                 })}
@@ -53,17 +53,17 @@ export default function SiteFooter({
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-bold tracking-wide text-white/60 uppercase">
+          <p className="mb-1 text-[15px] font-bold tracking-wide text-white/80 uppercase">
             {t.exploreTitle}
           </p>
-          <ul className="space-y-2 text-sm">
+          <ul className="text-base">
             <li>
-              <Link href={`/${locale}/tours`} className="hover:text-white">
+              <Link href={`/${locale}/tours`} className="inline-flex min-h-11 items-center hover:text-white">
                 {t.catalog}
               </Link>
             </li>
             <li>
-              <Link href={`/${locale}/blog`} className="hover:text-white">
+              <Link href={`/${locale}/blog`} className="inline-flex min-h-11 items-center hover:text-white">
                 {t.blog}
               </Link>
             </li>
@@ -71,17 +71,17 @@ export default function SiteFooter({
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-bold tracking-wide text-white/60 uppercase">
+          <p className="mb-1 text-[15px] font-bold tracking-wide text-white/80 uppercase">
             {t.legalTitle}
           </p>
-          <ul className="space-y-2 text-sm">
+          <ul className="text-base">
             <li>
-              <Link href={`/${locale}/terminos`} className="hover:text-white">
+              <Link href={`/${locale}/terminos`} className="inline-flex min-h-11 items-center hover:text-white">
                 {t.terms}
               </Link>
             </li>
             <li>
-              <Link href={`/${locale}/privacidad`} className="hover:text-white">
+              <Link href={`/${locale}/privacidad`} className="inline-flex min-h-11 items-center hover:text-white">
                 {t.privacy}
               </Link>
             </li>
@@ -89,7 +89,7 @@ export default function SiteFooter({
         </div>
       </div>
 
-      <div className="mx-auto mt-10 w-full max-w-[1096px] border-t border-white/10 pt-6 text-sm text-white/60">
+      <div className="mx-auto mt-10 w-full max-w-[1096px] border-t border-white/10 pt-6 text-base text-white/80">
         © {new Date().getFullYear()} Nahtivo. {dict.footer.rights}
       </div>
     </footer>

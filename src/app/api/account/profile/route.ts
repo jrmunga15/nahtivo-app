@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
+import { profileErrors } from "@/lib/account-errors";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
-
-type ProfileErrors = Partial<Record<"fullName" | "phone", string>>;
-
-const phonePattern = /^[0-9+()\s-]{7,}$/;
 
 export async function PATCH(request: Request) {
   const body = await request.json().catch(() => null);
@@ -14,13 +11,7 @@ export async function PATCH(request: Request) {
 
   const { fullName, phone } = body as Record<string, unknown>;
 
-  const errors: ProfileErrors = {};
-  if (typeof fullName !== "string" || fullName.trim().length === 0) {
-    errors.fullName = "required";
-  }
-  if (typeof phone !== "string" || !phonePattern.test(phone)) {
-    errors.phone = "invalidPhone";
-  }
+  const errors = profileErrors({ fullName, phone });
 
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ ok: false, errors }, { status: 400 });
@@ -37,7 +28,10 @@ export async function PATCH(request: Request) {
 
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: fullName, phone })
+    .update({
+      full_name: String(fullName).trim(),
+      phone: String(phone).trim(),
+    })
     .eq("id", user.id);
 
   if (error) {

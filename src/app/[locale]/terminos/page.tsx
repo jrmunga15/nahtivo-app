@@ -18,7 +18,7 @@ export default async function TermsPage({
         <h1 className="font-heading text-3xl font-extrabold text-bosque">
           {t.title}
         </h1>
-        <p className="mt-2 text-sm text-bosque/50">{t.updated}</p>
+        <p className="mt-2 text-base text-bosque/80">{t.updated}</p>
 
         <div className="mt-8 space-y-6">
           {t.sections.map((section) => (

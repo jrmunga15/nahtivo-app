@@ -18,7 +18,7 @@ export default async function BlogPage({
   return (
     <AppShell locale={locale} dict={dict}>
       <section className="bg-bosque px-6 pt-16 pb-16 text-center sm:px-10">
-        <p className="mb-3 text-xs font-bold tracking-[0.18em] text-acento uppercase">
+        <p className="mb-3 text-[15px] font-bold tracking-[0.18em] text-acento uppercase">
           {t.eyebrow}
         </p>
         <h1 className="mx-auto max-w-2xl font-heading text-3xl font-black tracking-tight text-white uppercase sm:text-4xl">
@@ -45,14 +45,14 @@ export default async function BlogPage({
                 />
               </div>
               <div className="flex flex-1 flex-col gap-2 p-5">
-                <span className="w-fit rounded-full bg-verde/10 px-3 py-1 text-xs font-semibold text-verde">
+                <span className="w-fit rounded-full bg-verde/10 px-3 py-1 text-[15px] font-semibold text-verde">
                   {post.tag[locale]}
                 </span>
                 <h2 className="font-heading text-lg font-bold text-bosque group-hover:text-verde">
                   {post.title[locale]}
                 </h2>
-                <p className="text-sm text-bosque/70">{post.excerpt[locale]}</p>
-                <span className="mt-auto pt-2 text-sm font-semibold text-rios">
+                <p className="text-[17px] text-bosque/80">{post.excerpt[locale]}</p>
+                <span className="mt-auto pt-2 text-base font-semibold text-rios">
                   {t.readMore} →
                 </span>
               </div>

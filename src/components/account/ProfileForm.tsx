@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Field from "@/components/Field";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-
-type FieldErrors = Partial<Record<"fullName" | "phone", string>>;
-
-const phonePattern = /^[0-9+()\s-]{7,}$/;
+import { profileErrors, type AccountErrors } from "@/lib/account-errors";
+import { focusField } from "@/lib/focus-field";
 
 export default function ProfileForm({
   dict,
@@ -20,33 +19,30 @@ export default function ProfileForm({
 }) {
   const t = dict.account.dashboard;
   const signUpT = dict.account.signUp;
+  const messages: Record<string, string> = signUpT.errors;
 
   const [fullName, setFullName] = useState(initialFullName);
   const [phone, setPhone] = useState(initialPhone);
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [errors, setErrors] = useState<AccountErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [genericError, setGenericError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const errorMessage = (key: keyof FieldErrors) => {
-    const code = errors[key];
-    if (!code) return null;
-    return (
-      signUpT.errors[code as keyof typeof signUpT.errors] ??
-      signUpT.errors.generic
-    );
+  const errorMessage = (code?: string) =>
+    code && (messages[code] ?? messages.generic);
+
+  const showErrors = (next: AccountErrors) => {
+    setErrors(next);
+    if (next.fullName) focusField("profile-name");
+    else if (next.phone) focusField("profile-phone");
+    return Boolean(next.fullName || next.phone);
   };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setGenericError(null);
     setSaved(false);
-
-    const next: FieldErrors = {};
-    if (fullName.trim().length === 0) next.fullName = "required";
-    if (!phonePattern.test(phone)) next.phone = "invalidPhone";
-    setErrors(next);
-    if (Object.keys(next).length > 0) return;
+    if (showErrors(profileErrors({ fullName, phone }))) return;
 
     setSubmitting(true);
     try {
@@ -58,80 +54,77 @@ export default function ProfileForm({
       const data = await res.json();
 
       if (!res.ok || !data.ok) {
-        setErrors(data.errors ?? {});
-        if (!data.errors || Object.keys(data.errors).length === 0) {
-          setGenericError(signUpT.errors.generic);
-        }
+        if (!showErrors(data.errors ?? {})) setGenericError(messages.generic);
         return;
       }
 
       setSaved(true);
     } catch {
-      setGenericError(signUpT.errors.generic);
+      setGenericError(messages.generic);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const inputClass =
-    "w-full rounded-lg border border-bosque/20 px-3 py-2 text-sm text-bosque focus:border-verde focus:outline-none focus:ring-1 focus:ring-verde";
-  const labelClass = "mb-1 block text-xs font-semibold text-bosque/70";
-  const errorClass = "mt-1 text-xs font-medium text-red-600";
-
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-bosque/10 bg-white p-6"
+      noValidate
+      className="rounded-2xl border border-bosque/10 bg-white p-5 text-bosque sm:p-6"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className={labelClass} htmlFor="profile-name">
-            {signUpT.fullNameLabel}
-          </label>
-          <input
-            id="profile-name"
-            type="text"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className={inputClass}
-          />
-          {errorMessage("fullName") && (
-            <p className={errorClass}>{errorMessage("fullName")}</p>
-          )}
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="profile-phone">
-            {signUpT.phoneLabel}
-          </label>
-          <input
-            id="profile-phone"
-            type="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            className={inputClass}
-          />
-          {errorMessage("phone") && (
-            <p className={errorClass}>{errorMessage("phone")}</p>
-          )}
-        </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field
+          id="profile-name"
+          label={signUpT.fullNameLabel}
+          autoComplete="name"
+          maxLength={120}
+          value={fullName}
+          onChange={(e) => {
+            setFullName(e.target.value);
+            setSaved(false);
+            setErrors((current) => ({ ...current, fullName: undefined }));
+          }}
+          error={errorMessage(errors.fullName)}
+        />
+        <Field
+          id="profile-phone"
+          label={signUpT.phoneLabel}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={30}
+          value={phone}
+          onChange={(e) => {
+            setPhone(e.target.value);
+            setSaved(false);
+            setErrors((current) => ({ ...current, phone: undefined }));
+          }}
+          error={errorMessage(errors.phone)}
+        />
       </div>
 
-      <div className="mt-4">
-        <p className={labelClass}>{signUpT.emailLabel}</p>
-        <p className="rounded-lg bg-bosque/5 px-3 py-2 text-sm text-bosque/60">
+      <div className="mt-5">
+        <p className="mb-1.5 text-lg font-bold">{signUpT.emailLabel}</p>
+        <p className="flex min-h-12 items-center rounded-lg bg-bosque/5 px-3 py-2 text-lg break-all">
           {email}
         </p>
       </div>
 
-      {genericError && <p className={`mt-4 ${errorClass}`}>{genericError}</p>}
+      {genericError && (
+        <p role="alert" className="mt-5 text-lg font-bold text-red-700">
+          {genericError}
+        </p>
+      )}
       {saved && (
-        <p className="mt-4 text-sm font-medium text-verde">{t.profileSaved}</p>
+        <p role="status" className="mt-5 text-lg font-bold text-verde">
+          {t.profileSaved}
+        </p>
       )}
 
       <button
         type="submit"
         disabled={submitting}
-        className="mt-6 rounded-full bg-verde px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="mt-6 min-h-12 rounded-full bg-verde px-6 text-lg font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {submitting ? t.savingProfile : t.editProfile}
       </button>

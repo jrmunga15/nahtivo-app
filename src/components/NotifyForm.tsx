@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Field from "./Field";
 import { notifyMe } from "@/lib/notify-actions";
-import { useFocusOnError } from "@/lib/use-focus-on-error";
+import { useFocusOnError } from "@/lib/focus-field";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
 export default function NotifyForm({

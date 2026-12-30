@@ -30,11 +30,11 @@ export default async function SignInPage({
 
   return (
     <AppShell locale={locale} dict={dict}>
-      <div className="mx-auto w-full max-w-sm px-6 py-14">
+      <div className="mx-auto w-full max-w-sm px-5 py-14">
         <h1 className="font-heading text-2xl font-extrabold text-bosque">
           {t.title}
         </h1>
-        <p className="mt-1 text-sm text-bosque/60">{t.subtitle}</p>
+        <p className="mt-2 text-lg text-bosque/80">{t.subtitle}</p>
         <div className="mt-6">
           <SignInForm
             dict={dict}

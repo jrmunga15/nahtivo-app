@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import DateSummary, { type BookableDate } from "./DateSummary";
 import Field, { FieldError } from "./Field";
+import { focusField } from "@/lib/focus-field";
 import Ticket from "./Ticket";
 import { cleanEmail, emailError, isPhone } from "@/lib/contact";
 import { spotsText } from "@/lib/spots";
@@ -92,13 +93,7 @@ export default function BookingForm({
   const showErrors = (next: FieldErrors) => {
     setErrors(next);
     const first = (Object.keys(fieldIds) as FieldName[]).find((k) => next[k]);
-    if (!first) return;
-    // After React has drawn the message, so it is read out with the field.
-    requestAnimationFrame(() => {
-      const field = document.getElementById(fieldIds[first]);
-      field?.focus({ preventScroll: true });
-      field?.scrollIntoView({ block: "center" });
-    });
+    if (first) focusField(fieldIds[first]);
   };
 
   // An error disappears once its field changes.

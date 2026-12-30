@@ -27,7 +27,7 @@ export default async function BlogPostPage({
       <article className="mx-auto w-full max-w-3xl px-6 py-14 sm:px-10">
         <Link
           href={`/${locale}/blog`}
-          className="text-sm font-semibold text-rios hover:underline"
+          className="inline-flex min-h-11 items-center text-base font-semibold text-rios underline underline-offset-4"
         >
           ← {t.backToBlog}
         </Link>
@@ -43,7 +43,7 @@ export default async function BlogPostPage({
           />
         </div>
 
-        <span className="mt-6 inline-block w-fit rounded-full bg-verde/10 px-3 py-1 text-xs font-semibold text-verde">
+        <span className="mt-6 inline-block w-fit rounded-full bg-verde/10 px-3 py-1 text-[15px] font-semibold text-verde">
           {post.tag[locale]}
         </span>
         <h1 className="mt-2 font-heading text-3xl font-extrabold text-bosque">

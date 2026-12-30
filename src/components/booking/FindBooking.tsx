@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import Field from "@/components/Field";
 import { findBookings } from "@/lib/booking-actions";
-import { useFocusOnError } from "@/lib/use-focus-on-error";
+import { useFocusOnError } from "@/lib/focus-field";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 

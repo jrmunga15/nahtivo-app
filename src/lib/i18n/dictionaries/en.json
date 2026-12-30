@@ -159,14 +159,16 @@
       "checkEmailTitle": "Check your email",
       "checkEmailBody": "We sent you a link to confirm your account before you can log in.",
       "errors": {
-        "required": "This field is required",
-        "invalidEmail": "Enter a valid email",
-        "invalidPhone": "Enter a valid phone number",
-        "shortPassword": "Password must be at least 8 characters",
-        "passwordMismatch": "Passwords don't match",
-        "emailInUse": "An account with that email already exists",
-        "generic": "Something went wrong. Please try again."
-      }
+        "required": "Please fill this in.",
+        "invalidEmail": "This email doesn’t look complete. Please check it.",
+        "emailEnding": "This email is missing its ending, like “.com”.",
+        "invalidPhone": "Enter a phone number with at least 7 digits.",
+        "generic": "Something went wrong. Please try again.",
+        "shortPassword": "Use at least 8 characters.",
+        "passwordMismatch": "This doesn’t match the one above. Type it again.",
+        "emailInUse": "There’s already an account with this email. Log in with the link below."
+      },
+      "passwordHint": "At least 8 characters."
     },
     "signIn": {
       "title": "Log in to your account",
@@ -178,7 +180,9 @@
       "noAccount": "Don't have an account yet?",
       "signUpLink": "Sign up here",
       "errors": {
-        "invalidCredentials": "Incorrect email or password",
+        "invalidCredentials": "The email or password doesn’t match. Please check both.",
+        "emailNotConfirmed": "This email isn’t confirmed yet. Open the link we sent you.",
+        "tooMany": "Too many tries. Wait a few minutes.",
         "generic": "Something went wrong. Please try again."
       }
     },
@@ -219,7 +223,8 @@
     "terms": "Terms and Conditions",
     "privacy": "Privacy Policy",
     "followUs": "Follow us",
-    "catalog": "Experiences"
+    "catalog": "Experiences",
+    "call": "Call"
   },
   "blog": {
     "eyebrow": "Blog",

@@ -65,7 +65,7 @@ export default async function AccountPage({
 
   return (
     <AppShell locale={locale} dict={dict}>
-      <div className="mx-auto w-full max-w-3xl px-6 py-10">
+      <div className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-6">
         <div className="flex items-center justify-between">
           <h1 className="font-heading text-2xl font-extrabold text-bosque">
             {t.title}
@@ -74,7 +74,7 @@ export default async function AccountPage({
             <input type="hidden" name="locale" value={locale} />
             <button
               type="submit"
-              className="rounded-full border border-bosque/20 px-4 py-2 text-sm font-semibold text-bosque hover:bg-bosque/5"
+              className="rounded-full min-h-11 border border-bosque/65 px-4 text-base font-semibold text-bosque hover:bg-bosque/5"
             >
               {t.logOut}
             </button>
@@ -133,7 +133,7 @@ export default async function AccountPage({
                           experience?.title_es ||
                           r.experience_slug}
                       </p>
-                      <p className="text-sm text-bosque/60">
+                      <p className="text-[17px] text-bosque/80">
                         <span className="inline-block first-letter:uppercase">
                           {formatWhen(r.reservation_date, r.start_time, locale)}
                         </span>{" "}
@@ -143,19 +143,19 @@ export default async function AccountPage({
                           : dict.experience.people}
                       </p>
                     </div>
-                    <div className="text-right">
+                    <div className="w-full sm:w-auto sm:text-right">
                       <p className="font-semibold text-verde">
                         {r.confirmation_code}
                       </p>
-                      <p className="text-sm text-bosque/60">
+                      <p className="text-[17px] text-bosque/80">
                         {money(r.total_usd)}
                       </p>
                       <p
-                        className={`mt-1 text-xs font-bold ${
+                        className={`mt-1 text-base font-bold ${
                           state === "pending"
                             ? "text-tronco"
                             : state === "expired" || state === "cancelled"
-                              ? "text-bosque/60"
+                              ? "text-bosque/80"
                               : "text-verde"
                         }`}
                       >
@@ -168,7 +168,7 @@ export default async function AccountPage({
                               : t.statusPaid}
                       </p>
                       {state === "cancelled" && (
-                        <p className="text-sm text-bosque">
+                        <p className="text-[17px] text-bosque">
                           {(Number(r.refund_usd) === 0
                             ? t.refundNone
                             : r.refunded_at
@@ -180,7 +180,7 @@ export default async function AccountPage({
                       {state === "pending" && r.payment_url && (
                         <a
                           href={r.payment_url}
-                          className="mt-2 inline-block rounded-full bg-acento px-4 py-1.5 text-xs font-semibold text-bosque hover:opacity-90"
+                          className="mt-2 inline-flex min-h-11 items-center rounded-full bg-acento px-5 text-base font-semibold text-bosque hover:opacity-90"
                         >
                           {t.payNow}
                         </a>
@@ -188,7 +188,7 @@ export default async function AccountPage({
                     </div>
                     {canCancel(r) && (
                       <details className="w-full border-t border-bosque/10 pt-3">
-                        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-bosque underline underline-offset-4">
+                        <summary className="inline-flex min-h-11 cursor-pointer items-center text-base font-semibold text-bosque underline underline-offset-4">
                           {t.cancelOpen}
                         </summary>
                         <form action={cancelOwnReservation} className="pb-1">
@@ -205,7 +205,7 @@ export default async function AccountPage({
                               : t.cancelLate
                             ).replace("{amount}", money(r.total_usd))}
                           </p>
-                          <button className="mt-3 min-h-11 rounded-full bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800">
+                          <button className="mt-3 min-h-11 rounded-full bg-red-700 px-5 text-base font-semibold text-white hover:bg-red-800">
                             {t.cancelConfirm}
                           </button>
                         </form>
@@ -217,10 +217,10 @@ export default async function AccountPage({
             </div>
           ) : (
             <div className="rounded-xl border border-bosque/10 bg-bosque/5 p-8 text-center">
-              <p className="text-bosque/60">{t.noReservations}</p>
+              <p className="text-lg text-bosque/80">{t.noReservations}</p>
               <Link
                 href={`/${locale}/tours`}
-                className="mt-3 inline-block text-sm font-semibold text-rios hover:underline"
+                className="mt-2 inline-flex min-h-11 items-center text-lg font-semibold text-rios underline underline-offset-4"
               >
                 {t.exploreCta} →
               </Link>

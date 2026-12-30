@@ -1,19 +1,25 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Field from "@/components/Field";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
+import {
+  signUpErrors,
+  type AccountErrors,
+  type AccountField,
+} from "@/lib/account-errors";
+import { focusField } from "@/lib/focus-field";
 
-type FieldErrors = Partial<
-  Record<
-    "fullName" | "email" | "phone" | "password" | "confirmPassword",
-    string
-  >
->;
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phonePattern = /^[0-9+()\s-]{7,}$/;
+// In the order they appear, so the first one with an error gets the focus.
+const fieldIds: Record<AccountField, string> = {
+  fullName: "signup-name",
+  email: "signup-email",
+  phone: "signup-phone",
+  password: "signup-password",
+  confirmPassword: "signup-confirm",
+};
 
 export default function SignUpForm({
   dict,
@@ -25,64 +31,66 @@ export default function SignUpForm({
   loginHref: string;
 }) {
   const t = dict.account.signUp;
+  const messages: Record<string, string> = t.errors;
   const router = useRouter();
 
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [values, setValues] = useState<Record<AccountField, string>>({
+    fullName: "",
+    email: "",
+    phone: "",
+    password: "",
+    confirmPassword: "",
+  });
+  const [errors, setErrors] = useState<AccountErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [genericError, setGenericError] = useState<string | null>(null);
   const [checkEmail, setCheckEmail] = useState(false);
 
-  const errorMessage = (key: keyof FieldErrors) => {
-    const code = errors[key];
-    if (!code) return null;
-    return t.errors[code as keyof typeof t.errors] ?? t.errors.generic;
+  // The form is replaced by this message, so take the person to it.
+  const checkEmailRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (checkEmail) checkEmailRef.current?.focus();
+  }, [checkEmail]);
+
+  const showErrors = (next: AccountErrors) => {
+    setErrors(next);
+    const first = (Object.keys(fieldIds) as AccountField[]).find(
+      (key) => next[key],
+    );
+    if (first) focusField(fieldIds[first]);
+    return Boolean(first);
   };
 
-  const validate = (): FieldErrors => {
-    const next: FieldErrors = {};
-    if (fullName.trim().length === 0) next.fullName = "required";
-    if (!emailPattern.test(email)) next.email = "invalidEmail";
-    if (!phonePattern.test(phone)) next.phone = "invalidPhone";
-    if (password.length < 8) next.password = "shortPassword";
-    if (password !== confirmPassword) next.confirmPassword = "passwordMismatch";
-    return next;
+  const field = (key: AccountField) => {
+    const code = errors[key];
+    return {
+      id: fieldIds[key],
+      value: values[key],
+      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { value } = e.target;
+        setValues((current) => ({ ...current, [key]: value }));
+        setErrors((current) => ({ ...current, [key]: undefined }));
+      },
+      error: code && (messages[code] ?? messages.generic),
+    };
   };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setGenericError(null);
-
-    const validation = validate();
-    setErrors(validation);
-    if (Object.keys(validation).length > 0) return;
+    if (showErrors(signUpErrors(values))) return;
 
     setSubmitting(true);
     try {
       const res = await fetch("/api/account/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fullName,
-          email,
-          phone,
-          password,
-          confirmPassword,
-        }),
+        body: JSON.stringify(values),
       });
-
       const data = await res.json();
 
       if (!res.ok || !data.ok) {
-        setErrors(data.errors ?? {});
-        if (!data.errors || Object.keys(data.errors).length === 0) {
-          setGenericError(t.errors.generic);
-        }
+        if (!showErrors(data.errors ?? {})) setGenericError(messages.generic);
         return;
       }
 
@@ -94,24 +102,21 @@ export default function SignUpForm({
       router.push(redirectTo);
       router.refresh();
     } catch {
-      setGenericError(t.errors.generic);
+      setGenericError(messages.generic);
     } finally {
       setSubmitting(false);
     }
   };
 
-  const inputClass =
-    "w-full rounded-lg border border-bosque/20 px-3 py-2 text-sm text-bosque focus:border-verde focus:outline-none focus:ring-1 focus:ring-verde";
-  const labelClass = "mb-1 block text-xs font-semibold text-bosque/70";
-  const errorClass = "mt-1 text-xs font-medium text-red-600";
-
   if (checkEmail) {
     return (
-      <div className="rounded-2xl border-2 border-acento bg-acento/10 p-6 text-center">
-        <p className="font-heading text-xl font-bold text-bosque">
-          {t.checkEmailTitle}
-        </p>
-        <p className="mt-2 text-bosque/70">{t.checkEmailBody}</p>
+      <div
+        ref={checkEmailRef}
+        tabIndex={-1}
+        className="rounded-2xl border-2 border-acento bg-acento/10 p-6 text-center text-bosque focus:outline-none"
+      >
+        <p className="font-heading text-xl font-bold">{t.checkEmailTitle}</p>
+        <p className="mt-2 text-lg">{t.checkEmailBody}</p>
       </div>
     );
   }
@@ -119,104 +124,68 @@ export default function SignUpForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-bosque/10 bg-white p-6"
+      noValidate
+      className="rounded-2xl border border-bosque/10 bg-white p-5 text-bosque sm:p-6"
     >
-      <div>
-        <label className={labelClass} htmlFor="signup-name">
-          {t.fullNameLabel}
-        </label>
-        <input
-          id="signup-name"
-          type="text"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          className={inputClass}
+      <div className="space-y-5">
+        <Field
+          {...field("fullName")}
+          label={t.fullNameLabel}
+          autoComplete="name"
+          maxLength={120}
         />
-        {errorMessage("fullName") && (
-          <p className={errorClass}>{errorMessage("fullName")}</p>
-        )}
-      </div>
-
-      <div className="mt-4">
-        <label className={labelClass} htmlFor="signup-email">
-          {t.emailLabel}
-        </label>
-        <input
-          id="signup-email"
+        <Field
+          {...field("email")}
+          label={t.emailLabel}
           type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className={inputClass}
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={254}
         />
-        {errorMessage("email") && (
-          <p className={errorClass}>{errorMessage("email")}</p>
-        )}
-      </div>
-
-      <div className="mt-4">
-        <label className={labelClass} htmlFor="signup-phone">
-          {t.phoneLabel}
-        </label>
-        <input
-          id="signup-phone"
+        <Field
+          {...field("phone")}
+          label={t.phoneLabel}
           type="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className={inputClass}
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={30}
         />
-        {errorMessage("phone") && (
-          <p className={errorClass}>{errorMessage("phone")}</p>
-        )}
+        <Field
+          {...field("password")}
+          label={t.passwordLabel}
+          hint={errors.password ? undefined : t.passwordHint}
+          type="password"
+          autoComplete="new-password"
+        />
+        <Field
+          {...field("confirmPassword")}
+          label={t.confirmPasswordLabel}
+          type="password"
+          autoComplete="new-password"
+        />
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className={labelClass} htmlFor="signup-password">
-            {t.passwordLabel}
-          </label>
-          <input
-            id="signup-password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className={inputClass}
-          />
-          {errorMessage("password") && (
-            <p className={errorClass}>{errorMessage("password")}</p>
-          )}
-        </div>
-        <div>
-          <label className={labelClass} htmlFor="signup-confirm">
-            {t.confirmPasswordLabel}
-          </label>
-          <input
-            id="signup-confirm"
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className={inputClass}
-          />
-          {errorMessage("confirmPassword") && (
-            <p className={errorClass}>{errorMessage("confirmPassword")}</p>
-          )}
-        </div>
-      </div>
-
-      {genericError && <p className={`mt-4 ${errorClass}`}>{genericError}</p>}
+      {genericError && (
+        <p role="alert" className="mt-5 text-lg font-bold text-red-700">
+          {genericError}
+        </p>
+      )}
 
       <button
         type="submit"
         disabled={submitting}
-        className="mt-6 w-full rounded-full bg-acento px-6 py-3 font-semibold text-bosque transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="mt-6 w-full rounded-full bg-acento px-6 py-3 text-lg font-semibold text-bosque transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {submitting ? t.submitting : t.submit}
       </button>
 
-      <p className="mt-4 text-center text-sm text-bosque/60">
+      <p className="mt-3 text-center text-[17px] text-bosque/80">
         {t.haveAccount}{" "}
         <Link
           href={loginHref}
-          className="font-semibold text-rios hover:underline"
+          className="inline-flex min-h-11 items-center font-semibold text-rios underline underline-offset-4"
         >
           {t.logInLink}
         </Link>
