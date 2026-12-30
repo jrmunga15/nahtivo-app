@@ -1,20 +1,52 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getCategory, getTownName } from "@/data/catalog";
+import { getTownName } from "@/data/catalog";
 import { getDepartures, getExperience, isPublic } from "@/lib/catalog";
 import { formatDay, formatTime } from "@/lib/dates";
 import { formatUSD } from "@/lib/money";
-import { brandColorClasses } from "@/lib/colors";
-import GuideHighlight from "@/components/GuideHighlight";
+import { getCurrentUser } from "@/lib/account";
+import AppShell from "@/components/AppShell";
 import BookingForm from "@/components/BookingForm";
 import DateSummary from "@/components/DateSummary";
 import DraftNotice from "@/components/DraftNotice";
-import AppShell from "@/components/AppShell";
 import ExperienceCardActions from "@/components/ExperienceCardActions";
-import { getCurrentUser } from "@/lib/account";
+import ExperienceSteps from "@/components/ExperienceSteps";
+import GuideIntro from "@/components/GuideIntro";
+import Ticket from "@/components/Ticket";
+
+// What WhatsApp and Google show when someone shares the link.
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/experiencias/[slug]">): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isValidLocale(locale)) return {};
+  const experience = await getExperience(slug);
+  if (!experience) return {};
+
+  const dict = await getDictionary(locale);
+  const title = `${experience.title[locale]} ${dict.experience.with.replace("{guide}", experience.guide.name)}`;
+  const description = experience.shortDescription[locale];
+  const images = experience.photoUrl ? [experience.photoUrl] : undefined;
+
+  return {
+    title: `${title} | Nahtivo`,
+    description,
+    openGraph: {
+      type: "website",
+      siteName: "Nahtivo",
+      title,
+      description,
+      images,
+      locale: dict.meta.ogLocale,
+      url: `/${locale}/experiencias/${slug}`,
+    },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
+}
 
 export default async function ExperiencePage({
   params,
@@ -25,11 +57,11 @@ export default async function ExperiencePage({
   const experience = await getExperience(slug);
   if (!experience) notFound();
 
-  const category = getCategory(experience.categorySlug);
+  const { guide } = experience;
   const isDraft = !isPublic(experience);
 
   const dict = await getDictionary(locale);
-  const color = brandColorClasses[category.color];
+  const t = dict.experience;
   const detailPath = `/${locale}/experiencias/${experience.slug}`;
   const [{ user, profile }, departures] = await Promise.all([
     getCurrentUser(),
@@ -44,238 +76,191 @@ export default async function ExperiencePage({
     spotsLeft: departure.spotsLeft,
   }));
 
-  const stats = [
-    {
-      icon: "👥",
-      label: dict.experience.groupSize,
-      value: `${experience.groupSizeMax} ${dict.experience.people}`,
-    },
-    {
-      icon: "⏱️",
-      label: dict.experience.duration,
-      value: `${experience.durationHours}h`,
-    },
-    {
-      icon: "⛰️",
-      label: dict.experience.difficulty,
-      value: dict.difficulty[experience.difficulty],
-    },
-  ];
+  const count = (one: string, many: string, value: number) =>
+    value === 1 ? one : many.replace("{count}", String(value));
+
+  // A draft can still be missing any of these.
+  const facts = [
+    experience.durationHours > 0 &&
+      count(t.oneHour, t.hours, experience.durationHours),
+    experience.groupSizeMax > 0 &&
+      count(t.onePerson, t.upToPeople, experience.groupSizeMax),
+    dict.difficulty[experience.difficulty],
+    getTownName(experience.townSlug),
+  ].filter((fact) => fact !== false);
+
+  const steps = experience.highlights[locale];
+  const includes = experience.includes[locale];
+  const sectionTitle =
+    "font-display text-[clamp(1.9rem,3.8vw,3rem)] leading-[1.05] text-balance";
 
   return (
     <AppShell locale={locale} dict={dict}>
-      <div className="mx-auto w-full max-w-5xl px-6 py-10">
-        {isDraft && <DraftNotice />}
-        <Link
-          href={`/${locale}/tours`}
-          className="text-sm font-semibold text-rios hover:underline"
-        >
-          ← {dict.experience.backToCatalog}
-        </Link>
+      {isDraft && <DraftNotice />}
 
-        <div
-          className={`relative mt-4 h-64 overflow-hidden rounded-2xl sm:h-80 ${color.bg}`}
-        >
-          {experience.photoUrl && (
-            <Image
-              src={experience.photoUrl}
-              alt=""
-              fill
-              priority
-              sizes="(min-width: 1024px) 896px, 100vw"
-              className="object-cover"
-            />
-          )}
-          <ExperienceCardActions
-            slug={experience.slug}
-            shareTitle={experience.title[locale]}
-            sharePath={detailPath}
-            labels={{
-              addToFavorites: dict.experience.addToFavorites,
-              removeFromFavorites: dict.experience.removeFromFavorites,
-              share: dict.experience.share,
-              linkCopied: dict.experience.linkCopied,
-            }}
-          />
-        </div>
-
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_340px]">
-          <div className="min-w-0">
-            <span
-              className={`inline-block w-fit rounded-full px-3 py-1 text-xs font-semibold ${color.bgSoft} ${color.text}`}
+      <GuideIntro guide={guide} locale={locale} dict={dict}>
+        <p className="mt-8 font-display text-[26px] leading-tight md:text-3xl">
+          {experience.title[locale]}
+        </p>
+        <ul className="mt-4 flex flex-wrap gap-2.5">
+          {facts.map((fact) => (
+            <li
+              key={fact}
+              className="rounded-lg bg-bosque px-3.5 py-1.5 font-bold text-white"
             >
-              {category.name[locale]}
-            </span>
-            <h1 className="mt-2 font-heading text-3xl font-extrabold text-bosque">
-              {experience.title[locale]}
-            </h1>
-            <p className="mt-1 flex items-center gap-1 text-bosque/60">
-              <span aria-hidden>📍</span> {getTownName(experience.townSlug)}
+              {fact}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a
+            href="#fechas"
+            className="inline-flex min-h-14 items-center rounded-xl bg-bosque px-7 font-display text-xl text-white hover:bg-verde"
+          >
+            {t.seeDates}
+          </a>
+          <p className="text-xl">
+            <strong>{formatUSD(experience.priceUSD)}</strong> {t.perPerson}
+          </p>
+        </div>
+      </GuideIntro>
+
+      <section className="bg-crema py-14 md:py-20">
+        <div className="mx-auto grid w-full max-w-[1160px] gap-10 px-5 sm:px-8 md:grid-cols-2 md:grid-rows-[auto_1fr] md:gap-x-16">
+          <div>
+            <h2 className={sectionTitle}>{t.dayTitle}</h2>
+            <p className="mt-6 text-xl leading-relaxed whitespace-pre-line">
+              {experience.description[locale]}
             </p>
-
-            <div className="mt-6">
-              <p className="mb-2 text-xs font-bold tracking-wide text-bosque/50 uppercase">
-                {dict.experience.yourGuide}
-              </p>
-              <GuideHighlight
-                guide={experience.guide}
-                locale={locale}
-                dict={dict}
-              />
+          </div>
+          {steps.length > 0 && (
+            <div className="md:col-start-2 md:row-span-2 md:row-start-1">
+              <ExperienceSteps steps={steps} />
             </div>
-
-            <div className="mt-8 grid grid-cols-3 gap-3 rounded-2xl bg-bosque/5 p-4 text-center">
-              {stats.map((stat) => (
-                <div key={stat.label}>
-                  <p className="text-xl" aria-hidden>
-                    {stat.icon}
-                  </p>
-                  <p className="mt-1 text-xs text-bosque/50">{stat.label}</p>
-                  <p className="font-heading font-bold text-bosque">
-                    {stat.value}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <section className="mt-8">
-              <h2 className="font-heading text-xl font-bold text-bosque">
-                {dict.experience.aboutExperience}
-              </h2>
-              <p className="mt-2 leading-relaxed text-bosque/80">
-                {experience.description[locale]}
+          )}
+          <div className="space-y-10">
+            <div>
+              <h3 className="font-display text-2xl">{t.meetingPoint}</h3>
+              <p className="mt-2 text-xl leading-relaxed whitespace-pre-line">
+                {experience.meetingPoint[locale]}
               </p>
-            </section>
-
-            {experience.highlights[locale].length > 0 && (
-              <section className="mt-8">
-                <h2 className="font-heading text-xl font-bold text-bosque">
-                  {dict.experience.highlights}
-                </h2>
-                <ul className="mt-4 space-y-4">
-                  {experience.highlights[locale].map((item, index) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${color.bgSoft} ${color.text}`}
-                      >
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <p className="pt-0.5 text-bosque/80">{item}</p>
-                    </li>
+            </div>
+            {includes.length > 0 && (
+              <div>
+                <h3 className="font-display text-2xl">{t.includes}</h3>
+                <ul className="mt-3 list-disc space-y-1.5 pl-6 text-xl marker:text-verde">
+                  {includes.map((item) => (
+                    <li key={item}>{item}</li>
                   ))}
                 </ul>
-              </section>
+              </div>
             )}
+          </div>
+        </div>
+      </section>
 
-            {experience.includes[locale].length > 0 && (
-              <section className="mt-8">
-                <h2 className="font-heading text-xl font-bold text-bosque">
-                  {dict.experience.includes}
-                </h2>
-                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {experience.includes[locale].map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2 rounded-xl bg-bosque/5 p-3 text-sm text-bosque/80"
-                    >
-                      <span className="text-verde" aria-hidden>
-                        ✓
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+      <div className="relative h-[300px] bg-verde md:h-[520px]">
+        {experience.photoUrl && (
+          <Image
+            src={experience.photoUrl}
+            alt={experience.title[locale]}
+            fill
+            sizes="100vw"
+            className="object-cover"
+          />
+        )}
+        <ExperienceCardActions
+          slug={experience.slug}
+          shareTitle={experience.title[locale]}
+          sharePath={detailPath}
+          labels={{
+            addToFavorites: t.addToFavorites,
+            removeFromFavorites: t.removeFromFavorites,
+            share: t.share,
+            linkCopied: t.linkCopied,
+          }}
+        />
+      </div>
 
-            <section className="mt-8">
-              <h2 className="font-heading text-xl font-bold text-bosque">
-                {dict.experience.meetingPoint}
-              </h2>
-              <p className="mt-2 flex items-start gap-2 rounded-xl bg-bosque/5 p-4 text-bosque/80">
-                <span aria-hidden>📍</span> {experience.meetingPoint[locale]}
+      <section id="fechas" className="bg-crema py-14 md:py-20">
+        <div className="mx-auto grid w-full max-w-[1160px] gap-8 px-5 sm:px-8 md:grid-cols-[1fr_minmax(0,520px)] md:gap-16">
+          <div>
+            <h2 className={sectionTitle}>{t.whenTitle}</h2>
+            {dates.length > 0 && (
+              <p className="mt-5 max-w-md text-xl leading-relaxed">
+                {t.whenBody.replace("{guide}", guide.name)}
               </p>
-            </section>
+            )}
+            <Link
+              href={`/${locale}/guias/${guide.slug}`}
+              className="mt-4 inline-flex min-h-11 items-center text-lg font-bold text-verde underline underline-offset-4 hover:text-bosque"
+            >
+              {t.moreAboutGuide.replace("{guide}", guide.name)}
+            </Link>
           </div>
 
-          <div className="lg:sticky lg:top-24 lg:h-fit">
-            <div className="rounded-2xl bg-bosque p-6 text-white">
-              <p className="text-sm text-white/70">
-                {dict.experience.priceFrom}
+          {isDraft ? null : dates.length === 0 ? (
+            <Ticket>
+              <p className="font-display text-2xl">
+                {dict.booking.noDatesTitle}
               </p>
-              <p className="font-heading text-3xl font-extrabold">
-                {formatUSD(experience.priceUSD)}{" "}
-                <span className="text-base font-normal text-white/70">
-                  {dict.experience.perPerson}
-                </span>
+              <p className="mt-3 text-lg">
+                {dict.booking.noDatesBody.replace("{guide}", guide.name)}
               </p>
-            </div>
-
-            <div className="mt-4">
-              {isDraft ? null : dates.length === 0 ? (
-                <div className="rounded-2xl border border-bosque/10 bg-white p-6">
-                  <p className="font-heading text-lg font-bold text-bosque">
-                    {dict.booking.noDatesTitle}
-                  </p>
-                  <p className="mt-2 text-sm text-bosque/70">
-                    {dict.booking.noDatesBody.replace(
-                      "{guide}",
-                      experience.guide.name,
-                    )}
-                  </p>
-                </div>
-              ) : user ? (
-                <BookingForm
-                  experience={experience}
-                  locale={locale}
-                  dict={dict}
-                  dates={dates}
-                  account={{
-                    email: user.email ?? "",
-                    fullName: profile?.full_name ?? "",
-                    phone: profile?.phone ?? "",
-                  }}
-                />
-              ) : (
-                <div className="rounded-2xl border border-bosque/10 bg-white p-6 text-center">
-                  <div className="mb-6 text-left">
-                    <p className="mb-2 font-heading font-bold text-bosque">
-                      {dict.booking.nextDates}
-                    </p>
-                    <ul className="divide-y divide-bosque/10">
-                      {dates.slice(0, 3).map((date) => (
-                        <li key={date.id} className="py-2 text-sm">
-                          <DateSummary date={date} dict={dict} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <p className="font-heading text-lg font-bold text-bosque">
+            </Ticket>
+          ) : user ? (
+            <BookingForm
+              experience={experience}
+              locale={locale}
+              dict={dict}
+              dates={dates}
+              account={{
+                email: user.email ?? "",
+                fullName: profile?.full_name ?? "",
+                phone: profile?.phone ?? "",
+              }}
+            />
+          ) : (
+            <Ticket
+              stub={
+                <>
+                  <p className="font-display text-2xl">
                     {dict.account.bookingGate.title}
                   </p>
-                  <p className="mt-2 text-sm text-bosque/70">
+                  <p className="mt-2 text-lg">
                     {dict.account.bookingGate.body}
                   </p>
-                  <div className="mt-5 flex flex-col gap-2">
-                    <Link
-                      href={`/${locale}/cuenta/ingresar?redirect=${encodeURIComponent(detailPath)}`}
-                      className="rounded-full bg-acento px-6 py-3 text-sm font-semibold text-bosque transition-opacity hover:opacity-90"
-                    >
-                      {dict.account.bookingGate.logInCta}
-                    </Link>
+                  <div className="mt-6 flex flex-col gap-3">
                     <Link
                       href={`/${locale}/cuenta/registro?redirect=${encodeURIComponent(detailPath)}`}
-                      className="rounded-full border border-bosque/20 px-6 py-3 text-sm font-semibold text-bosque hover:bg-bosque/5"
+                      className="flex min-h-14 items-center justify-center rounded-xl bg-verde px-6 font-display text-xl text-white hover:bg-bosque"
                     >
                       {dict.account.bookingGate.signUpCta}
                     </Link>
+                    <Link
+                      href={`/${locale}/cuenta/ingresar?redirect=${encodeURIComponent(detailPath)}`}
+                      className="flex min-h-14 items-center justify-center rounded-xl border-4 border-bosque px-6 font-display text-xl hover:bg-crema"
+                    >
+                      {dict.account.bookingGate.logInCta}
+                    </Link>
                   </div>
-                </div>
-              )}
-            </div>
-          </div>
+                </>
+              }
+            >
+              <p className="mb-2 font-display text-2xl">
+                {dict.booking.nextDates}
+              </p>
+              <ul className="divide-y-2 divide-bosque/15">
+                {dates.slice(0, 4).map((date) => (
+                  <li key={date.id} className="py-3 text-lg">
+                    <DateSummary date={date} dict={dict} />
+                  </li>
+                ))}
+              </ul>
+            </Ticket>
+          )}
         </div>
-      </div>
+      </section>
     </AppShell>
   );
 }

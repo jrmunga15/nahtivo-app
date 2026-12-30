@@ -14,8 +14,8 @@ export default function SiteFooter({
   const t = dict.siteFooter;
 
   return (
-    <footer className="mt-auto bg-bosque px-6 pt-14 pb-8 text-white/80 sm:px-10">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 sm:grid-cols-[1.3fr_1fr_1fr]">
+    <footer className="mt-auto bg-bosque px-5 pt-14 pb-8 text-white/80 sm:px-8">
+      <div className="mx-auto grid w-full max-w-[1096px] gap-10 sm:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <Image
             src="/nahtivo-logo-white.png"
@@ -29,7 +29,7 @@ export default function SiteFooter({
           </p>
           {socialLinks.length > 0 && (
             <div className="mt-4">
-              <p className="mb-2 text-xs font-bold tracking-wide text-white/40 uppercase">
+              <p className="mb-2 text-xs font-bold tracking-wide text-white/60 uppercase">
                 {t.followUs}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -43,7 +43,6 @@ export default function SiteFooter({
                       rel={isExternal ? "noopener noreferrer" : undefined}
                       className="flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/80 transition-colors hover:border-acento hover:text-acento"
                     >
-                      <span aria-hidden>{social.icon}</span>
                       {social.name}
                     </a>
                   );
@@ -54,23 +53,13 @@ export default function SiteFooter({
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-bold tracking-wide text-white/40 uppercase">
+          <p className="mb-3 text-xs font-bold tracking-wide text-white/60 uppercase">
             {t.exploreTitle}
           </p>
           <ul className="space-y-2 text-sm">
             <li>
               <Link href={`/${locale}/tours`} className="hover:text-white">
-                {dict.landing.nav.tours}
-              </Link>
-            </li>
-            <li>
-              <Link href={`/${locale}/academy`} className="hover:text-white">
-                {dict.landing.nav.academy}
-              </Link>
-            </li>
-            <li>
-              <Link href={`/${locale}/negocios`} className="hover:text-white">
-                {dict.landing.nav.business}
+                {t.catalog}
               </Link>
             </li>
             <li>
@@ -82,7 +71,7 @@ export default function SiteFooter({
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-bold tracking-wide text-white/40 uppercase">
+          <p className="mb-3 text-xs font-bold tracking-wide text-white/60 uppercase">
             {t.legalTitle}
           </p>
           <ul className="space-y-2 text-sm">
@@ -100,7 +89,7 @@ export default function SiteFooter({
         </div>
       </div>
 
-      <div className="mx-auto mt-10 w-full max-w-6xl border-t border-white/10 pt-6 text-sm text-white/45">
+      <div className="mx-auto mt-10 w-full max-w-[1096px] border-t border-white/10 pt-6 text-sm text-white/60">
         © {new Date().getFullYear()} Nahtivo. {dict.footer.rights}
       </div>
     </footer>

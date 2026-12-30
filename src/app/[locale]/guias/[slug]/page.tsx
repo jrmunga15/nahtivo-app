@@ -1,14 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getCategory, getTownName } from "@/data/catalog";
 import { getGuide, getPublishedExperiences } from "@/lib/catalog";
-import { formatUSD } from "@/lib/money";
-import { brandColorClasses } from "@/lib/colors";
-import GuideAvatar from "@/components/GuideAvatar";
-import DraftNotice from "@/components/DraftNotice";
 import AppShell from "@/components/AppShell";
+import DraftNotice from "@/components/DraftNotice";
+import ExperienceCard from "@/components/ExperienceCard";
+import GuideIntro from "@/components/GuideIntro";
 
 export default async function GuidePage({
   params,
@@ -20,121 +17,64 @@ export default async function GuidePage({
   if (!guide) notFound();
 
   const dict = await getDictionary(locale);
-  const guideExperiences = await getPublishedExperiences({
-    guideId: guide.id,
-  });
+  const t = dict.guide;
+  const experiences = await getPublishedExperiences({ guideId: guide.id });
+
+  const facts = [
+    guide.yearsExperience !== null && {
+      label: t.yearsGuiding,
+      value: String(guide.yearsExperience),
+    },
+    guide.languages.length > 0 && {
+      label: t.languages,
+      value: guide.languages.join(", "),
+    },
+    guide.specialties[locale].length > 0 && {
+      label: t.specialties,
+      value: guide.specialties[locale].join(", "),
+    },
+  ].filter((fact) => fact !== false);
 
   return (
     <AppShell locale={locale} dict={dict}>
-      <div className="mx-auto w-full max-w-3xl px-6 py-10">
-        {guide.status === "draft" && <DraftNotice />}
-        <Link
-          href={`/${locale}/tours`}
-          className="text-sm font-semibold text-rios hover:underline"
-        >
-          ← {dict.guide.backToCatalog}
-        </Link>
+      {guide.status === "draft" && <DraftNotice />}
 
-        <div className="mt-6 flex flex-col items-center gap-4 rounded-2xl border-2 border-sol bg-sol/10 p-8 text-center sm:flex-row sm:text-left">
-          <GuideAvatar name={guide.name} photoUrl={guide.photoUrl} size={96} />
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-verde">
-              {dict.experience.localGuide}
-            </p>
-            <h1 className="font-heading text-2xl font-extrabold text-bosque">
-              {guide.name}
-            </h1>
-            <p className="text-bosque/60">{getTownName(guide.townSlug)}</p>
-          </div>
-        </div>
+      <GuideIntro guide={guide} locale={locale} dict={dict}>
+        {facts.length > 0 && (
+          <dl className="mt-8 max-w-xl divide-y-2 divide-bosque/25 border-y-2 border-bosque/25 text-lg">
+            {facts.map((fact) => (
+              <div
+                key={fact.label}
+                className="grid grid-cols-[2fr_3fr] gap-4 py-3"
+              >
+                <dt>{fact.label}</dt>
+                <dd className="font-bold">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </GuideIntro>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3 text-center">
-          {guide.yearsExperience !== null && (
-            <div className="flex-1 rounded-xl bg-bosque/5 p-3">
-              <p className="text-xs text-bosque/50">
-                {dict.guide.yearsGuiding}
-              </p>
-              <p className="font-heading font-bold text-bosque">
-                {guide.yearsExperience}
-              </p>
-            </div>
-          )}
-          {guide.languages.length > 0 && (
-            <div className="flex-1 rounded-xl bg-bosque/5 p-3">
-              <p className="text-xs text-bosque/50">{dict.guide.languages}</p>
-              <p className="font-heading font-bold text-bosque">
-                {guide.languages.join(" / ")}
-              </p>
-            </div>
-          )}
-        </div>
-
-        <section className="mt-8">
-          <h2 className="font-heading text-xl font-bold text-bosque">
-            {dict.guide.about} {guide.name.split(" ")[0]}
-          </h2>
-          <p className="mt-2 leading-relaxed text-bosque/80">
-            {guide.bio[locale]}
-          </p>
-        </section>
-
-        {guide.specialties[locale].length > 0 && (
-          <section className="mt-8">
-            <h2 className="font-heading text-xl font-bold text-bosque">
-              {dict.guide.specialties}
+      {experiences.length > 0 && (
+        <section className="bg-crema py-14 md:py-20">
+          <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
+            <h2 className="font-display text-[clamp(1.9rem,3.8vw,3rem)] leading-[1.05] text-balance">
+              {t.experiencesOffered}
             </h2>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {guide.specialties[locale].map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full bg-verde/10 px-3 py-1 text-sm font-semibold text-verde"
-                >
-                  {item}
-                </span>
+            <ul className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {experiences.map((experience) => (
+                <li key={experience.id}>
+                  <ExperienceCard
+                    experience={experience}
+                    locale={locale}
+                    dict={dict}
+                  />
+                </li>
               ))}
-            </div>
-          </section>
-        )}
-
-        {guideExperiences.length > 0 && (
-          <section className="mt-8">
-            <h2 className="font-heading text-xl font-bold text-bosque">
-              {dict.guide.experiencesOffered}
-            </h2>
-            <div className="mt-3 space-y-3">
-              {guideExperiences.map((experience) => {
-                const category = getCategory(experience.categorySlug);
-                const color = brandColorClasses[category.color];
-                return (
-                  <Link
-                    key={experience.slug}
-                    href={`/${locale}/experiencias/${experience.slug}`}
-                    className="flex items-center gap-4 rounded-xl border border-bosque/10 p-4 transition-colors hover:bg-bosque/5"
-                  >
-                    <span
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-2xl ${color.bgSoft}`}
-                      aria-hidden
-                    >
-                      {category.emoji}
-                    </span>
-                    <div className="flex-1">
-                      <p className="font-semibold text-bosque">
-                        {experience.title[locale]}
-                      </p>
-                      <p className="text-sm text-bosque/60">
-                        {getTownName(experience.townSlug)}
-                      </p>
-                    </div>
-                    <p className="font-heading font-bold text-bosque">
-                      {formatUSD(experience.priceUSD)}
-                    </p>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        )}
-      </div>
+            </ul>
+          </div>
+        </section>
+      )}
     </AppShell>
   );
 }

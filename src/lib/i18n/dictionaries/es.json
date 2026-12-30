@@ -1,55 +1,62 @@
 {
-  "brand": {
-    "name": "Nahtivo",
-    "tagline": "Experiencias con gente de Ahuachapán"
-  },
   "nav": {
-    "catalog": "Experiencias",
     "guides": "Guías",
     "myAccount": "Mi cuenta",
     "logIn": "Ingresar",
-    "logOut": "Cerrar sesión"
+    "outings": "Salidas"
   },
   "home": {
-    "heroTitle": "El destino,\ncontado por\nquienes lo viven",
-    "heroSubtitle": "Cada experiencia la lleva un guía local certificado por Nahtivo. Vos primero conocés a la persona, después la experiencia.",
-    "catalogTitle": "Experiencias disponibles",
-    "guidedBy": "Guiado por",
-    "allFilter": "Todos",
-    "categoryFilterLabel": "Tipo de experiencia",
-    "cityFilterLabel": "Pueblo",
-    "noResults": "No hay experiencias con esos filtros todavía. Probá con otra combinación."
+    "title": "¿Con quién salís el sábado?",
+    "subtitle": "Hay alguien de Ahuachapán que te quiere enseñar su pueblo. Elegí la fecha y a la persona.",
+    "board": {
+      "title": "Próximas salidas",
+      "day": "Día",
+      "time": "Hora",
+      "outing": "Salida",
+      "guide": "Con",
+      "spots": "Lugares",
+      "seeAll": "Ver todas las experiencias",
+      "emptyTitle": "Estamos armando las primeras salidas",
+      "emptyBody": "Las fechas van a aparecer aquí en cuanto cada guía abra su calendario."
+    },
+    "guidesTitle": "Ellos te llevan. Vos elegís con quién.",
+    "guideFrom": "De {town}",
+    "townsTitle": "¿Para dónde vas?",
+    "townsPhotoAlt": "El parque de Ahuachapán visto desde arriba, con su quiosco rojo entre palmeras",
+    "oneOuting": "1 salida",
+    "outings": "{count} salidas",
+    "noOutings": "Sin fechas todavía",
+    "howBefore": "Elegís la fecha,",
+    "howHighlight": "pagás con tarjeta",
+    "howAfter": "y tu guía te espera en el punto. Eso es todo."
   },
   "experience": {
-    "yourGuide": "Tu guía",
-    "localGuide": "Guía local",
-    "priceFrom": "Desde",
     "perPerson": "por persona",
-    "personUnit": "persona",
-    "duration": "Duración",
-    "groupSize": "Tamaño del grupo",
-    "difficulty": "Dificultad",
     "meetingPoint": "Punto de encuentro",
-    "highlights": "Lo más destacado",
     "includes": "Qué incluye",
-    "aboutExperience": "Sobre esta experiencia",
-    "backToCatalog": "Volver a experiencias",
-    "seeFullProfile": "Ver perfil completo del guía",
-    "people": "personas",
-    "viewDetails": "Ver detalles",
     "addToFavorites": "Guardar en favoritos",
     "removeFromFavorites": "Quitar de favoritos",
     "share": "Compartir",
     "linkCopied": "Enlace copiado",
-    "bookExperience": "Reservar esta experiencia"
+    "with": "con {guide}",
+    "dayTitle": "Así va a ser",
+    "seeDates": "Ver fechas",
+    "whenTitle": "¿Cuándo venís?",
+    "whenBody": "Elegí una fecha y te guardamos el lugar 30 minutos mientras pagás. Después, {guide} se pone en contacto con vos.",
+    "upToPeople": "Hasta {count} personas",
+    "onePerson": "1 persona",
+    "hours": "{count} horas",
+    "oneHour": "1 hora",
+    "moreAboutGuide": "Conocé más de {guide}",
+    "people": "personas",
+    "personUnit": "persona"
   },
   "guide": {
     "languages": "Idiomas",
-    "about": "Sobre",
     "specialties": "Especialidades",
     "experiencesOffered": "Experiencias de este guía",
     "yearsGuiding": "años de experiencia",
-    "backToCatalog": "Volver a experiencias"
+    "hello": "Hola, soy {name}, de {town}."
   },
   "difficulty": {
     "easy": "Fácil",
@@ -72,7 +79,7 @@
       "required": "Este campo es obligatorio",
       "invalidEmail": "Ingresá un correo válido",
       "invalidPhone": "Ingresá un teléfono válido",
-      "maxPeople": "Quedan {max} lugares en esa fecha",
+      "maxPeople": "{spots} en esa fecha",
       "minPeople": "Mínimo 1 persona",
       "generic": "Algo salió mal. Intentá de nuevo.",
       "paymentUnavailable": "No pudimos abrir el pago en este momento. Intentá de nuevo en unos minutos.",
@@ -163,7 +170,8 @@
     "blog": "Blog",
     "terms": "Términos y condiciones",
     "privacy": "Política de privacidad",
-    "followUs": "Seguinos"
+    "followUs": "Seguinos",
+    "catalog": "Experiencias"
   },
   "blog": {
     "eyebrow": "Blog",
@@ -229,27 +237,10 @@
     }
   },
   "landing": {
-    "nav": {
-      "contact": "Contáctanos",
-      "tours": "Experiencias",
-      "academy": "Academy",
-      "business": "Negocios"
-    },
     "hero": {
       "titleLine1": "El destino,",
       "titleEmphasis": "contado por",
-      "titleLine3": "quienes lo viven",
-      "subtitle": "Conectamos turistas con guías locales certificados, empresas con creadores de contenido, y comunidades con conocimiento que transforma.",
-      "ctaJoin": "Únete ahora",
-      "ctaContact": "Hablar con nosotros",
-      "scrollHint": "Descubre"
-    },
-    "categories": {
-      "title": "Explorá por tipo de experiencia"
-    },
-    "featured": {
-      "title": "Experiencias destacadas",
-      "cta": "Ver todas las experiencias"
+      "titleLine3": "quienes lo viven"
     },
     "academyPage": {
       "badge": "Formación — EDU",
@@ -275,8 +266,7 @@
     },
     "cta": {
       "title": "¿Listo para ser parte de Nahtivo?",
-      "subtitle": "Si eres un negocio que busca creadores, un joven que quiere aprender, un guía que quiere certificarse, o un turista que quiere reservar, suscribite y te contactamos.",
-      "whatsappLink": "¿Preferís hablar directo? Escribinos por WhatsApp"
+      "subtitle": "Si eres un negocio que busca creadores, un joven que quiere aprender, un guía que quiere certificarse, o un turista que quiere reservar, suscribite y te contactamos."
     },
     "subscribe": {
       "fullNameLabel": "Nombre completo",
@@ -297,9 +287,6 @@
         "invalidEmail": "Ingresá un correo válido",
         "generic": "Algo salió mal. Intentá de nuevo."
       }
-    },
-    "footer": {
-      "location": "Ahuachapán, El Salvador"
     }
   },
   "waitlist": {
@@ -311,8 +298,16 @@
   },
   "meta": {
     "title": "Nahtivo — El destino, contado por quienes lo viven",
-    "description": "Experiencias en Ahuachapán, El Salvador, con guías locales certificados por Nahtivo.",
+    "description": "Primero conocés a la persona, después el lugar. Salidas en Ataco, Apaneca, Tacuba y todo Ahuachapán con gente de ahí.",
     "waitlistDescription": "Primero conocés a la persona, después el lugar. Salidas en Ahuachapán con gente de Ataco, Apaneca y Tacuba. Dejá tu correo y te avisamos cuando abramos.",
     "ogLocale": "es_SV"
+  },
+  "catalog": {
+    "title": "Todas las experiencias",
+    "with": "Con {guide}",
+    "allFilter": "Todos",
+    "categoryFilterLabel": "Tipo de experiencia",
+    "cityFilterLabel": "Pueblo",
+    "noResults": "No hay experiencias con esos filtros todavía. Probá con otra combinación."
   }
 }

@@ -39,12 +39,14 @@ travelers find, book and pay for an experience with a local guide.
   "podés"), never *tú*. English is a natural version, not a literal one.
 - Be specific: name the town, the trail, the coffee, the person. If a sentence
   would fit any travel site, rewrite it.
-- Use the brand colors (`bosque`, `verde`, `acento`, `sol`, `rios`, `tronco`)
-  and fonts (`font-heading`, `font-body`) from `src/app/globals.css`. Don't
-  add stock gradients, default Tailwind colors or template layouts.
-- Use the real photos in `public/`.
-- Don't say "certificados" until real guides are certified. The pages hidden
-  by waitlist mode still say it.
+- **Look chosen by Jose (2026-12-30): "La salida del sábado".** Flat `sol`,
+  `crema`, `bosque`, `verde` and `rios` blocks, the painted-bus `Stripe`, the
+  departure board, the paper `Ticket`, headlines in `font-display`. The guide
+  speaks first ("Hola, soy…"). New public screens follow it: no gradients,
+  default Tailwind colors, emoji icons or template layouts.
+- In `public/`, only `landing/hero.jpg` and `foto1`-`foto3.jpg` look like the
+  real Ahuachapán. The rest look like stock: don't use them without asking.
+- Don't say "certificados" until real guides are certified.
 - Never invent guides, reviews, prices or certifications. Guides and
   experiences are real people and offers that Jose adds in `/admin`.
 
@@ -64,6 +66,7 @@ travelers find, book and pay for an experience with a local guide.
 - **Waitlist mode is on unless `WAITLIST_MODE=off`.** While on, `src/proxy.ts`
   redirects every localized page except the home, terms and privacy pages.
   Signed-in admins can open the rest, so Jose can preview on the live site.
+  The new home is at `/es/inicio` meanwhile; link home with `homePath()`.
 - **There are two root layouts**, `[locale]/layout.tsx` and `admin/layout.tsx`,
   so `<html lang>` can match the language. Shared markup is in `HtmlShell.tsx`;
   don't add `src/app/layout.tsx` back.

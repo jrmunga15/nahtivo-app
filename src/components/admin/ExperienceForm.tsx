@@ -101,8 +101,8 @@ export default function ExperienceForm({
         />
         <TextArea
           name="highlights_es"
-          label="Lo más destacado (opcional)"
-          hint="Una cosa por línea."
+          label="Paso a paso (opcional)"
+          hint="Un paso por línea, en orden. Si querés, empezá con la hora: 7:30 Entramos al cafetal. Si tenés salidas a distintas horas, dejalos sin hora."
           defaultValue={experience?.highlights_es.join("\n")}
         />
         <TextArea
@@ -142,7 +142,7 @@ export default function ExperienceForm({
         />
         <TextArea
           name="highlights_en"
-          label="Lo más destacado, en inglés"
+          label="Paso a paso, en inglés"
           defaultValue={experience?.highlights_en.join("\n")}
         />
         <TextArea

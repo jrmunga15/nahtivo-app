@@ -43,92 +43,88 @@ export default async function ToursPage({
     return `/${locale}/tours${query ? `?${query}` : ""}`;
   };
 
+  const filters = [
+    {
+      label: dict.catalog.cityFilterLabel,
+      key: "city" as const,
+      active: activeCity,
+      options: usedTowns.map((c) => ({ slug: c.slug, name: c.name })),
+    },
+    {
+      label: dict.catalog.categoryFilterLabel,
+      key: "category" as const,
+      active: activeCategory,
+      options: usedCategories.map((c) => ({
+        slug: c.slug,
+        name: c.name[locale],
+      })),
+    },
+  ];
+
   const pillClass = (active: boolean) =>
-    `rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-      active
-        ? "bg-verde text-white"
-        : "bg-bosque/5 text-bosque hover:bg-bosque/10"
+    `inline-flex min-h-11 items-center rounded-lg border-2 border-bosque px-4 font-bold ${
+      active ? "bg-bosque text-white" : "hover:bg-white"
     }`;
 
   return (
     <AppShell locale={locale} dict={dict}>
-      <div className="mx-auto w-full max-w-6xl px-6 py-10">
-        <section className="mb-12 rounded-3xl bg-bosque px-8 py-14 text-center text-white">
-          <h1 className="mx-auto max-w-2xl font-heading text-3xl font-extrabold whitespace-pre-line sm:text-4xl">
-            {dict.home.heroTitle}
+      <section className="bg-sol py-10 md:py-14">
+        <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
+          <h1 className="font-display text-[clamp(1.9rem,6.4vw,4.75rem)] leading-[1.03] text-balance">
+            {dict.catalog.title}
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-white/80">
-            {dict.home.heroSubtitle}
-          </p>
-        </section>
-
-        <h2 className="mb-6 font-heading text-2xl font-bold text-bosque">
-          {dict.home.catalogTitle}
-        </h2>
-
-        <div className="mb-4">
-          <p className="mb-2 text-xs font-bold tracking-wide text-bosque/50 uppercase">
-            {dict.home.categoryFilterLabel}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={buildHref({ category: undefined })}
-              className={pillClass(!activeCategory)}
-            >
-              {dict.home.allFilter}
-            </Link>
-            {usedCategories.map((c) => (
-              <Link
-                key={c.slug}
-                href={buildHref({ category: c.slug })}
-                className={pillClass(activeCategory === c.slug)}
-              >
-                {c.emoji} {c.name[locale]}
-              </Link>
-            ))}
-          </div>
         </div>
+      </section>
 
-        <div className="mb-8">
-          <p className="mb-2 text-xs font-bold tracking-wide text-bosque/50 uppercase">
-            {dict.home.cityFilterLabel}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={buildHref({ city: undefined })}
-              className={pillClass(!activeCity)}
-            >
-              {dict.home.allFilter}
-            </Link>
-            {usedTowns.map((c) => (
-              <Link
-                key={c.slug}
-                href={buildHref({ city: c.slug })}
-                className={pillClass(activeCity === c.slug)}
-              >
-                {c.name}
-              </Link>
+      <section className="flex-1 bg-crema py-10 md:py-14">
+        <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-8">
+          {filters
+            .filter((filter) => filter.options.length > 1 || filter.active)
+            .map((filter) => (
+              <nav key={filter.key} aria-label={filter.label} className="mb-6">
+                <p className="mb-2 font-bold">{filter.label}</p>
+                <ul className="flex flex-wrap gap-2">
+                  {[
+                    { slug: undefined, name: dict.catalog.allFilter },
+                    ...filter.options,
+                  ].map((option) => (
+                    <li key={option.slug ?? "all"}>
+                      <Link
+                        href={buildHref({ [filter.key]: option.slug })}
+                        aria-current={
+                          option.slug === filter.active ? "true" : undefined
+                        }
+                        className={pillClass(option.slug === filter.active)}
+                      >
+                        {option.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             ))}
-          </div>
+
+          {filteredExperiences.length > 0 ? (
+            <ul className="mt-10 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredExperiences.map((experience) => (
+                <li key={experience.id}>
+                  <ExperienceCard
+                    experience={experience}
+                    locale={locale}
+                    dict={dict}
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-10 max-w-xl text-xl">
+              {experiences.length > 0
+                ? dict.catalog.noResults
+                : dict.home.board.emptyBody}
+            </p>
+          )}
         </div>
-
-        {filteredExperiences.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredExperiences.map((experience) => (
-              <ExperienceCard
-                key={experience.slug}
-                experience={experience}
-                locale={locale}
-                dict={dict}
-              />
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-xl border border-bosque/10 bg-bosque/5 p-8 text-center text-bosque/60">
-            {dict.home.noResults}
-          </p>
-        )}
-      </div>
+      </section>
     </AppShell>
   );
 }

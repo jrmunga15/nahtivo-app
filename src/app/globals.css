@@ -16,10 +16,13 @@
   --color-sol: #f5a623;
   --color-rios: #1e6fbf;
   --color-tronco: #7b4f2e;
+  --color-crema: #fff7e6;
 
   /* Tipografías */
   --font-heading: var(--font-montserrat);
   --font-body: var(--font-karla);
+  /* Titulares del sitio público. Solo existe dentro de AppShell. */
+  --font-display: var(--font-bowlby);
 }
 
 body {

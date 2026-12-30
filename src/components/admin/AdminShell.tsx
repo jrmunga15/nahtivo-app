@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/app/admin/actions";
+import { homePath } from "@/lib/siteMode";
 
 const sections = [
   { href: "/admin", label: "Reservas" },
@@ -45,6 +46,13 @@ export default function AdminShell({
               {section.label}
             </Link>
           ))}
+          <a
+            href={homePath("es")}
+            target="_blank"
+            className="ml-auto pb-3 text-sm font-semibold text-rios hover:underline"
+          >
+            Ver el sitio ↗
+          </a>
         </nav>
       </header>
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">

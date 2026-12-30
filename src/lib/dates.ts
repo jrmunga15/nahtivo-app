@@ -20,6 +20,18 @@ export function formatDay(day: string, locale: Locale) {
   }).format(new Date(`${day}T00:00:00Z`));
 }
 
+// "sáb 9 ene", for lists where the day has to fit in a narrow column.
+export function formatShortDay(day: string, locale: Locale) {
+  return new Intl.DateTimeFormat(languageTags[locale], {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
+    .format(new Date(`${day}T00:00:00Z`))
+    .replace(/[,.]/g, "");
+}
+
 export function formatTime(time: string, locale: Locale) {
   return new Intl.DateTimeFormat(languageTags[locale], {
     hour: "numeric",

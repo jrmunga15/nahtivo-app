@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createServerSupabaseClient } from "./supabase-server";
 import type { LocalizedList, LocalizedText } from "@/data/catalog";
 
@@ -155,7 +156,8 @@ export async function getPublishedExperiences(filter?: { guideId: string }) {
 
 // Returns drafts too, but only to admins (RLS hides them from everyone else),
 // which is what makes the preview link in /admin work.
-export async function getExperience(slug: string) {
+// Cached per request: the page and its metadata both ask for it.
+export const getExperience = cache(async (slug: string) => {
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase
     .from("experiences")
@@ -164,7 +166,7 @@ export async function getExperience(slug: string) {
     .maybeSingle<ExperienceRow & { guide: GuideRow }>();
   if (error) throw new Error(`Could not load experience: ${error.message}`);
   return data && toExperience(data);
-}
+});
 
 // Open dates from tomorrow on, with the places left in each.
 export async function getDepartures(experienceId: string) {
@@ -185,6 +187,25 @@ export async function getDepartures(experienceId: string) {
     startTime: row.start_time,
     spotsLeft: row.spots_left,
   }));
+}
+
+// The next dates across the whole catalog, soonest first.
+export async function getNextDepartures(experiences: Experience[]) {
+  const all = await Promise.all(
+    experiences.map(async (experience) =>
+      (await getDepartures(experience.id)).map((departure) => ({
+        ...departure,
+        experience,
+      })),
+    ),
+  );
+  return all
+    .flat()
+    .sort((a, b) =>
+      `${a.startsOn} ${a.startTime}`.localeCompare(
+        `${b.startsOn} ${b.startTime}`,
+      ),
+    );
 }
 
 export async function getGuide(slug: string) {
