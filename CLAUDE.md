@@ -58,6 +58,9 @@ brings in more sign-ups or helps us measure them.
 - **Database changes are manual.** `supabase/schema.sql` must stay safe to
   re-run, and Jose has to run it in the Supabase SQL Editor. Say so clearly
   whenever a change needs it.
+- **Free Supabase projects pause after about a week without database activity**,
+  and sign-ups fail while paused. The daily cron in `vercel.json` calls
+  `/api/keep-alive` to prevent that; page visits alone don't count.
 - **Signed in does not mean admin.** Customers are Supabase users too. Admin
   access needs `profiles.is_admin`, enforced in both `proxy.ts` and the
   database's row-level security (RLS) policies.
