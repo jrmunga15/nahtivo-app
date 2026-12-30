@@ -1,29 +1,9 @@
 import { requireAdmin } from "@/lib/admin";
-import { formatTime } from "@/lib/dates";
-import { formatUSD } from "@/lib/money";
-import {
-  paymentLabels,
-  paymentState,
-  type PaymentFields,
-} from "@/lib/reservations";
-import { deleteReservation, deleteSubscriber } from "./actions";
+import { BOOKING_SELECT, type Booking } from "@/lib/bookings";
+import { deleteSubscriber } from "./actions";
 import AdminShell from "@/components/admin/AdminShell";
+import BookingCard from "@/components/admin/BookingCard";
 import DeleteButton from "@/components/admin/DeleteButton";
-
-type Reservation = PaymentFields & {
-  id: string;
-  created_at: string;
-  experience_slug: string;
-  reservation_date: string;
-  people: number;
-  full_name: string;
-  email: string;
-  phone: string;
-  notes: string | null;
-  confirmation_code: string;
-  total_usd: number;
-  start_time: string | null;
-};
 
 type Subscriber = {
   id: string;
@@ -51,13 +31,13 @@ function formatDate(value: string) {
 export default async function AdminPage() {
   const supabase = await requireAdmin();
 
-  const [{ data: reservations }, { data: subscribers }] = await Promise.all([
+  const [{ data: reservations, error }, { data: subscribers }] = await Promise.all([
     supabase
       .from("reservations")
-      .select("*")
+      .select(BOOKING_SELECT)
       .order("created_at", { ascending: false })
       .limit(100)
-      .returns<Reservation[]>(),
+      .returns<Booking[]>(),
     supabase
       .from("subscribers")
       .select("*")
@@ -66,92 +46,25 @@ export default async function AdminPage() {
       .returns<Subscriber[]>(),
   ]);
 
+  if (error) throw new Error(`Could not load reservations: ${error.message}`);
+
   return (
     <AdminShell current="/admin">
       <section className="mb-12">
         <h2 className="mb-4 font-heading text-lg font-bold text-bosque">
-          Reservas ({reservations?.length ?? 0})
+          Reservas ({reservations.length})
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-bosque/10 bg-white">
-          <table className="w-full min-w-[1000px] text-left text-sm">
-            <thead className="bg-bosque/5 text-xs text-bosque/60 uppercase">
-              <tr>
-                <th className="px-4 py-3">Recibida</th>
-                <th className="px-4 py-3">Experiencia</th>
-                <th className="px-4 py-3">Fecha</th>
-                <th className="px-4 py-3">Personas</th>
-                <th className="px-4 py-3">Nombre</th>
-                <th className="px-4 py-3">Contacto</th>
-                <th className="px-4 py-3">Notas</th>
-                <th className="px-4 py-3">Código</th>
-                <th className="px-4 py-3">Total</th>
-                <th className="px-4 py-3">Pago</th>
-                <th className="px-4 py-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {reservations && reservations.length > 0 ? (
-                reservations.map((r) => (
-                  <tr key={r.id} className="border-t border-bosque/5">
-                    <td className="px-4 py-3 whitespace-nowrap text-bosque/70">
-                      {formatDate(r.created_at)}
-                    </td>
-                    <td className="px-4 py-3 font-medium text-bosque">
-                      {r.experience_slug}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-bosque/70">
-                      {r.reservation_date}
-                      {r.start_time && (
-                        <div>{formatTime(r.start_time, "es")}</div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-bosque/70">{r.people}</td>
-                    <td className="px-4 py-3 text-bosque">{r.full_name}</td>
-                    <td className="px-4 py-3 text-bosque/70">
-                      <div>{r.email}</div>
-                      <div>{r.phone}</div>
-                    </td>
-                    <td className="px-4 py-3 text-bosque/60">
-                      {r.notes ?? "—"}
-                    </td>
-                    <td className="px-4 py-3 font-semibold text-verde">
-                      {r.confirmation_code}
-                    </td>
-                    <td className="px-4 py-3 font-semibold text-bosque">
-                      {formatUSD(r.total_usd)}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <span
-                        className={
-                          r.payment_status === "paid"
-                            ? "font-semibold text-verde"
-                            : "text-bosque/50"
-                        }
-                      >
-                        {paymentLabels[paymentState(r)]}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <form action={deleteReservation}>
-                        <input type="hidden" name="id" value={r.id} />
-                        <DeleteButton />
-                      </form>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan={11}
-                    className="px-4 py-8 text-center text-bosque/50"
-                  >
-                    Todavía no hay reservas.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        {reservations.length > 0 ? (
+          <ul className="space-y-3">
+            {reservations.map((booking) => (
+              <BookingCard key={booking.id} booking={booking} />
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-xl border border-bosque/10 bg-white p-8 text-center text-bosque/60">
+            Todavía no hay reservas.
+          </p>
+        )}
       </section>
 
       <section>

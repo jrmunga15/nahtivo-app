@@ -8,6 +8,7 @@ import { getTownName } from "@/data/catalog";
 import { getDepartures, getExperience, isPublic } from "@/lib/catalog";
 import { formatDay, formatTime } from "@/lib/dates";
 import { formatUSD } from "@/lib/money";
+import { cancelRuleText, freeCancelUntil } from "@/lib/policy";
 import { getCurrentUser } from "@/lib/account";
 import AppShell from "@/components/AppShell";
 import BookingForm from "@/components/BookingForm";
@@ -74,6 +75,11 @@ export default async function ExperiencePage({
     day: formatDay(departure.startsOn, locale),
     time: formatTime(departure.startTime, locale),
     spotsLeft: departure.spotsLeft,
+    cancelRule: cancelRuleText(
+      freeCancelUntil(departure.startsOn, departure.startTime),
+      locale,
+      dict,
+    ),
   }));
 
   const count = (one: string, many: string, value: number) =>

@@ -5,10 +5,10 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/account";
 import AppShell from "@/components/AppShell";
 import ProfileForm from "@/components/account/ProfileForm";
-import { formatDay, formatTime } from "@/lib/dates";
-import { formatUSD } from "@/lib/money";
+import { startsAt } from "@/lib/dates";
+import { formatWhen, money, travelerRefundUSD } from "@/lib/policy";
 import { paymentState, type PaymentFields } from "@/lib/reservations";
-import { signOutCustomer } from "@/lib/account-actions";
+import { cancelOwnReservation, signOutCustomer } from "@/lib/account-actions";
 
 type Reservation = PaymentFields & {
   id: string;
@@ -20,7 +20,15 @@ type Reservation = PaymentFields & {
   created_at: string;
   start_time: string | null;
   payment_url: string | null;
+  free_cancel_until: string | null;
+  refund_usd: number | null;
+  refunded_at: string | null;
 };
+
+const canCancel = (r: Reservation) =>
+  ["paid", "test"].includes(paymentState(r)) &&
+  r.start_time !== null &&
+  startsAt(r.reservation_date, r.start_time) > new Date();
 
 export default async function AccountPage({
   params,
@@ -39,14 +47,15 @@ export default async function AccountPage({
   const dict = await getDictionary(locale);
   const t = dict.account.dashboard;
 
-  const { data: reservations } = await supabase
+  const { data: reservations, error } = await supabase
     .from("reservations")
     .select(
-      "id, experience_slug, reservation_date, people, confirmation_code, total_usd, created_at, payment_status, payment_url, start_time, expires_at",
+      "id, experience_slug, reservation_date, people, confirmation_code, total_usd, created_at, payment_status, payment_url, payment_is_real, start_time, expires_at, free_cancel_until, cancelled_at, refund_usd, refunded_at",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .returns<Reservation[]>();
+  if (error) throw new Error(`Could not load reservations: ${error.message}`);
 
   const { data: titles } = await supabase
     .from("experiences")
@@ -97,6 +106,23 @@ export default async function AccountPage({
           </div>
         )}
 
+        {search.estado === "cancelada" && (
+          <p
+            role="status"
+            className="mt-6 rounded-xl bg-verde/10 px-4 py-3 font-semibold text-verde"
+          >
+            {t.cancelDone}
+          </p>
+        )}
+        {search.estado === "no-cancelada" && (
+          <p
+            role="alert"
+            className="mt-6 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-700"
+          >
+            {t.cancelFailed}
+          </p>
+        )}
+
         <section className="mt-8">
           <h2 className="mb-3 font-heading text-lg font-bold text-bosque">
             {t.profileTitle}
@@ -134,9 +160,7 @@ export default async function AccountPage({
                       </p>
                       <p className="text-sm text-bosque/60">
                         <span className="inline-block first-letter:uppercase">
-                          {formatDay(r.reservation_date, locale)}
-                          {r.start_time &&
-                            `, ${formatTime(r.start_time, locale)}`}
+                          {formatWhen(r.reservation_date, r.start_time, locale)}
                         </span>{" "}
                         · {r.people}{" "}
                         {r.people === 1
@@ -149,14 +173,14 @@ export default async function AccountPage({
                         {r.confirmation_code}
                       </p>
                       <p className="text-sm text-bosque/60">
-                        {formatUSD(r.total_usd)}
+                        {money(r.total_usd)}
                       </p>
                       <p
                         className={`mt-1 text-xs font-bold ${
                           state === "pending"
                             ? "text-tronco"
-                            : state === "expired"
-                              ? "text-bosque/50"
+                            : state === "expired" || state === "cancelled"
+                              ? "text-bosque/60"
                               : "text-verde"
                         }`}
                       >
@@ -164,8 +188,20 @@ export default async function AccountPage({
                           ? t.statusPending
                           : state === "expired"
                             ? t.statusExpired
-                            : t.statusPaid}
+                            : state === "cancelled"
+                              ? t.statusCancelled
+                              : t.statusPaid}
                       </p>
+                      {state === "cancelled" && (
+                        <p className="text-sm text-bosque">
+                          {(Number(r.refund_usd) === 0
+                            ? t.refundNone
+                            : r.refunded_at
+                              ? t.refundDone
+                              : t.refundPending
+                          ).replace("{amount}", money(r.refund_usd ?? 0))}
+                        </p>
+                      )}
                       {state === "pending" && r.payment_url && (
                         <a
                           href={r.payment_url}
@@ -175,6 +211,31 @@ export default async function AccountPage({
                         </a>
                       )}
                     </div>
+                    {canCancel(r) && (
+                      <details className="w-full border-t border-bosque/10 pt-3">
+                        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-bosque underline underline-offset-4">
+                          {t.cancelOpen}
+                        </summary>
+                        <form action={cancelOwnReservation} className="pb-1">
+                          <input type="hidden" name="id" value={r.id} />
+                          <input type="hidden" name="locale" value={locale} />
+                          <input
+                            type="hidden"
+                            name="refund"
+                            value={travelerRefundUSD(r)}
+                          />
+                          <p className="text-bosque">
+                            {(travelerRefundUSD(r) > 0
+                              ? t.cancelFree
+                              : t.cancelLate
+                            ).replace("{amount}", money(r.total_usd))}
+                          </p>
+                          <button className="mt-3 min-h-11 rounded-full bg-red-700 px-5 text-sm font-semibold text-white hover:bg-red-800">
+                            {t.cancelConfirm}
+                          </button>
+                        </form>
+                      </details>
+                    )}
                   </div>
                 );
               })}

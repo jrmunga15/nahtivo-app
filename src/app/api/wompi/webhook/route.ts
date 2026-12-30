@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { sendBookingEmails } from "@/lib/booking-emails";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 import { isValidWebhookSignature, type WompiWebhookPayload } from "@/lib/wompi";
 
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "amount_mismatch" });
   }
 
-  const { error: updateError } = await supabase
+  const { data: updated, error: updateError } = await supabase
     .from("reservations")
     .update({
       payment_status: "paid",
@@ -62,10 +63,17 @@ export async function POST(request: Request) {
       payment_is_real: payload.EsProductiva === true,
     })
     .eq("id", reservation.id)
-    .eq("payment_status", "pending");
+    .eq("payment_status", "pending")
+    .select("id");
 
   if (updateError) {
     return NextResponse.json({ ok: false }, { status: 500 });
+  }
+
+  // Wompi can send the same notice twice at once: only the one that changed
+  // the row sends the emails.
+  if (updated.length > 0) {
+    after(() => sendBookingEmails(reservation.id, "paid"));
   }
 
   return NextResponse.json({ ok: true });

@@ -7,6 +7,7 @@ import EditorHeader from "@/components/admin/EditorHeader";
 import { requireAdmin } from "@/lib/admin";
 import { formatDay, formatTime, todayInElSalvador } from "@/lib/dates";
 import {
+  holdsPlaces,
   paymentLabels,
   paymentState,
   type PaymentFields,
@@ -51,7 +52,7 @@ export default async function DeparturesPage({
     supabase
       .from("departures")
       .select(
-        "id, starts_on, start_time, capacity, status, reservations(id, full_name, phone, people, payment_status, payment_is_real, expires_at)",
+        "id, starts_on, start_time, capacity, status, reservations(id, full_name, phone, people, payment_status, payment_is_real, expires_at, cancelled_at)",
       )
       .eq("experience_id", id)
       .gte("starts_on", today)
@@ -114,9 +115,7 @@ function DepartureCard({
   experienceId: string;
 }) {
   const { id, capacity, status } = departure;
-  const active = departure.reservations.filter(
-    (r) => paymentState(r) !== "expired",
-  );
+  const active = departure.reservations.filter(holdsPlaces);
   const taken = active.reduce((total, r) => total + r.people, 0);
   const small =
     "rounded-full border border-bosque/20 px-4 py-2 text-sm font-semibold text-bosque hover:bg-bosque/5";

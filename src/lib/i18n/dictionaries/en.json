@@ -151,7 +151,17 @@
       "returnPaidBody": "Your reservation is confirmed. Your guide will contact you to coordinate the details.",
       "returnPendingTitle": "We're confirming your payment",
       "returnPendingBody": "This can take a few seconds. Reload this page in a moment; if you already paid, your reservation will confirm itself.",
-      "statusExpired": "Expired, not paid"
+      "statusExpired": "Expired, not paid",
+      "statusCancelled": "Cancelled",
+      "cancelOpen": "Cancel booking",
+      "cancelFree": "We’ll refund you {amount}.",
+      "cancelLate": "The outing is less than 48 hours away, so there is no refund. If you cancel, you lose {amount}.",
+      "cancelConfirm": "Yes, cancel my booking",
+      "refundPending": "We’ll refund you {amount}",
+      "refundDone": "We refunded you {amount}",
+      "refundNone": "No refund",
+      "cancelFailed": "We couldn’t cancel your booking. Check its status below and try again.",
+      "cancelDone": "Your booking is cancelled."
     },
     "bookingGate": {
       "title": "Log in to book",
@@ -197,7 +207,7 @@
         },
         {
           "heading": "Cancellations and changes",
-          "body": "Cancellation policies may vary by guide and experience. We'll confirm them with you when coordinating your booking."
+          "body": "You can cancel from \"My account\". If you cancel 48 hours or more before the outing, we refund everything you paid. With less than 48 hours to go, there is no refund. If the guide or Nahtivo cancels the outing, we refund everything, whenever that happens. To change your date, message us on WhatsApp."
         },
         {
           "heading": "Liability",
@@ -219,7 +229,7 @@
         },
         {
           "heading": "What we use it for",
-          "body": "We use this data only to confirm your booking or subscription and to get in touch with you. We do not sell or share your information with third parties for advertising purposes."
+          "body": "We use this data only to confirm your booking or subscription and to get in touch with you. We do not sell or share your information with third parties for advertising purposes. We give your guide your name, phone number and notes so they can meet you. Your booking emails are sent by a service called Resend."
         },
         {
           "heading": "Visit statistics",
@@ -309,5 +319,42 @@
     "categoryFilterLabel": "Experience type",
     "cityFilterLabel": "Town",
     "noResults": "No experiences match those filters yet. Try a different combination."
+  },
+  "cancelRule": {
+    "general": "Cancel up to 48 hours before the outing and get all your money back.",
+    "freeUntil": "Cancel by {when} and get all your money back.",
+    "noRefund": "This outing is less than 48 hours away: if you cancel, there is no refund."
+  },
+  "emails": {
+    "account": "See my booking",
+    "help": "Message us on WhatsApp",
+    "rows": {
+      "experience": "Experience",
+      "when": "Date",
+      "guide": "Your guide",
+      "meetingPoint": "Meeting point",
+      "people": "People",
+      "total": "You paid",
+      "code": "Code",
+      "cancel": "If you can’t make it"
+    },
+    "paid": {
+      "subject": "Your spot is ready: {experience}",
+      "title": "{name}, you’re in",
+      "intro": "We got your payment. {guide} will be waiting for you at the meeting point."
+    },
+    "cancelled": {
+      "subject": "Booking cancelled: {experience}",
+      "title": "Your booking is cancelled",
+      "intro": "{name}, we cancelled your booking as you asked.",
+      "introNahtivo": "{name}, this outing can’t go ahead, so we cancelled your booking. We’re sorry about that.",
+      "refund": "We’ll refund you {amount}, and email you once it’s done.",
+      "noRefund": "Because you cancelled less than 48 hours before the outing, there is no refund."
+    },
+    "refunded": {
+      "subject": "Your {amount} refund is done",
+      "title": "Your refund is done",
+      "intro": "{name}, we’ve refunded you {amount}. Your bank may take a few days to show it."
+    }
   }
 }

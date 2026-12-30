@@ -389,7 +389,27 @@ alter table reservations
 add column if not exists departure_id uuid references departures (id) on delete restrict,
 add column if not exists start_time time,
 -- Mientras no se paga, el lugar se guarda solo hasta esta hora.
-add column if not exists expires_at timestamptz;
+add column if not exists expires_at timestamptz,
+-- Las reglas de cada reserva se guardan al reservar, así cambiarlas después
+-- no altera lo que ya se le prometió a un viajero o a un guía.
+add column if not exists commission_usd numeric check (commission_usd >= 0),
+add column if not exists free_cancel_until timestamptz,
+add column if not exists cancelled_at timestamptz,
+add column if not exists cancelled_by text check (cancelled_by in ('traveler', 'nahtivo')),
+-- Cuánto hay que devolver; refunded_at queda vacío hasta que se devuelve.
+add column if not exists refund_usd numeric check (refund_usd >= 0),
+add column if not exists refunded_at timestamptz,
+add column if not exists guide_paid_at timestamptz;
+
+-- Una reserva con un pago real es un registro de dinero: se cancela, no se
+-- borra. Las de prueba y las que nadie pagó sí se pueden borrar.
+drop policy if exists "Admins can delete reservations" on reservations;
+create policy "Admins can delete reservations" on reservations
+  for delete to authenticated
+  using (
+    public.is_admin ()
+    and (payment_status <> 'paid' or payment_is_real is not true)
+  );
 
 create index if not exists reservations_departure_id_idx
 on reservations (departure_id);
@@ -407,7 +427,7 @@ create policy "Admins manage departures" on departures
   using (public.is_admin ())
   with check (public.is_admin ());
 
--- Ocupan lugar: las pagadas, y las pendientes que todavía no vencen.
+-- Ocupan lugar: las pagadas sin cancelar, y las pendientes que no vencen.
 create or replace function public.spots_taken (p_departure_id uuid)
 returns integer
 language sql
@@ -418,6 +438,7 @@ as $$
   select coalesce(sum(people), 0)::integer
   from public.reservations
   where departure_id = p_departure_id
+    and cancelled_at is null
     and (payment_status = 'paid' or expires_at > now());
 $$;
 

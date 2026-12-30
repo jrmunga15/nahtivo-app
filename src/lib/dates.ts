@@ -39,3 +39,12 @@ export function formatTime(time: string, locale: Locale) {
     timeZone: "UTC",
   }).format(new Date(`1970-01-01T${time}Z`));
 }
+
+// El Salvador is UTC-6 all year.
+export const startsAt = (day: string, time: string) =>
+  new Date(`${day}T${time}-06:00`);
+
+export function formatMoment(moment: Date, locale: Locale) {
+  const local = new Date(moment.getTime() - 6 * 3_600_000).toISOString();
+  return `${formatDay(local.slice(0, 10), locale)}, ${formatTime(local.slice(11, 19), locale)}`;
+}

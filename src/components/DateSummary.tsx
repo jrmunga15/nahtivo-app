@@ -6,6 +6,7 @@ export type BookableDate = {
   day: string;
   time: string;
   spotsLeft: number;
+  cancelRule: string;
 };
 
 export default function DateSummary({

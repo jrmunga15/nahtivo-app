@@ -52,6 +52,12 @@ async function getAccessToken() {
   return cachedToken.value;
 }
 
+// Always asks Wompi again, so it can't pass on an old token.
+export async function checkWompiLogin() {
+  cachedToken = null;
+  await getAccessToken();
+}
+
 // El Salvador is UTC-6 all year. Written with its offset, the time is right
 // whether Wompi reads the offset or assumes local time.
 const toSalvadoranTime = (date: Date) =>

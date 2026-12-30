@@ -151,7 +151,17 @@
       "returnPaidBody": "Tu reserva está confirmada. Tu guía se va a poner en contacto para coordinar los detalles.",
       "returnPendingTitle": "Estamos confirmando tu pago",
       "returnPendingBody": "Puede tardar unos segundos. Recargá esta página en un momento; si ya pagaste, tu reserva se confirmará sola.",
-      "statusExpired": "Venció sin pagar"
+      "statusExpired": "Venció sin pagar",
+      "statusCancelled": "Cancelada",
+      "cancelOpen": "Cancelar reserva",
+      "cancelFree": "Te devolvemos {amount}.",
+      "cancelLate": "Faltan menos de 48 horas para la salida, así que no hay devolución. Si cancelás, perdés {amount}.",
+      "cancelConfirm": "Sí, cancelar mi reserva",
+      "refundPending": "Te vamos a devolver {amount}",
+      "refundDone": "Te devolvimos {amount}",
+      "refundNone": "Sin devolución",
+      "cancelFailed": "No pudimos cancelar tu reserva. Revisá cómo quedó aquí abajo e intentá de nuevo.",
+      "cancelDone": "Tu reserva quedó cancelada."
     },
     "bookingGate": {
       "title": "Iniciá sesión para reservar",
@@ -197,7 +207,7 @@
         },
         {
           "heading": "Cancelaciones y cambios",
-          "body": "Las políticas de cancelación pueden variar según el guía y la experiencia. Te las vamos a confirmar al momento de coordinar tu reserva."
+          "body": "Podés cancelar desde \"Mi cuenta\". Si cancelás 48 horas o más antes de la salida, te devolvemos todo lo que pagaste. Si faltan menos de 48 horas, no hay devolución. Si el guía o Nahtivo cancelan la salida, te devolvemos todo, sin importar cuándo. Para cambiar de fecha, escribinos por WhatsApp."
         },
         {
           "heading": "Responsabilidad",
@@ -219,7 +229,7 @@
         },
         {
           "heading": "Para qué los usamos",
-          "body": "Usamos esos datos únicamente para confirmar tu reserva o suscripción y ponernos en contacto con vos. No vendemos ni compartimos tu información con terceros con fines publicitarios."
+          "body": "Usamos esos datos únicamente para confirmar tu reserva o suscripción y ponernos en contacto con vos. No vendemos ni compartimos tu información con terceros con fines publicitarios. Le damos a tu guía tu nombre, teléfono y notas para que pueda recibirte. Los correos de tu reserva los envía un servicio llamado Resend."
         },
         {
           "heading": "Estadísticas de visitas",
@@ -309,5 +319,42 @@
     "categoryFilterLabel": "Tipo de experiencia",
     "cityFilterLabel": "Pueblo",
     "noResults": "No hay experiencias con esos filtros todavía. Probá con otra combinación."
+  },
+  "cancelRule": {
+    "general": "Podés cancelar y recuperar todo tu dinero hasta 48 horas antes de la salida.",
+    "freeUntil": "Hasta el {when} podés cancelar y recuperar todo tu dinero.",
+    "noRefund": "La salida es en menos de 48 horas: si cancelás, no hay devolución."
+  },
+  "emails": {
+    "account": "Ver mi reserva",
+    "help": "Escribirnos por WhatsApp",
+    "rows": {
+      "experience": "Experiencia",
+      "when": "Fecha",
+      "guide": "Te lleva",
+      "meetingPoint": "Punto de encuentro",
+      "people": "Personas",
+      "total": "Pagaste",
+      "code": "Código",
+      "cancel": "Si no podés ir"
+    },
+    "paid": {
+      "subject": "Tu lugar está listo: {experience}",
+      "title": "{name}, ya tenés tu lugar",
+      "intro": "Recibimos tu pago. {guide} te espera en el punto de encuentro."
+    },
+    "cancelled": {
+      "subject": "Reserva cancelada: {experience}",
+      "title": "Tu reserva quedó cancelada",
+      "intro": "{name}, cancelamos tu reserva como nos pediste.",
+      "introNahtivo": "{name}, esta salida no se va a poder hacer y cancelamos tu reserva. Perdoná el inconveniente.",
+      "refund": "Te vamos a devolver {amount}. Te escribimos cuando la devolución esté hecha.",
+      "noRefund": "Como cancelaste a menos de 48 horas de la salida, no hay devolución."
+    },
+    "refunded": {
+      "subject": "Hicimos tu devolución de {amount}",
+      "title": "Tu devolución está hecha",
+      "intro": "{name}, ya hicimos la devolución de {amount}. Tu banco puede tardar unos días en mostrarla."
+    }
   }
 }

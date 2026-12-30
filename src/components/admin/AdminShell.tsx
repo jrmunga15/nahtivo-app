@@ -6,13 +6,14 @@ const sections = [
   { href: "/admin", label: "Reservas" },
   { href: "/admin/guias", label: "Guías" },
   { href: "/admin/experiencias", label: "Experiencias" },
-];
+  { href: "/admin/conexiones", label: "Conexiones" },
+] as const;
 
 export default function AdminShell({
   current,
   children,
 }: {
-  current: "/admin" | "/admin/guias" | "/admin/experiencias";
+  current: (typeof sections)[number]["href"];
   children: React.ReactNode;
 }) {
   return (
@@ -31,7 +32,7 @@ export default function AdminShell({
             </button>
           </form>
         </div>
-        <nav className="flex gap-5 px-4 sm:px-6">
+        <nav className="flex flex-wrap gap-x-5 gap-y-1 px-4 sm:px-6">
           {sections.map((section) => (
             <Link
               key={section.href}

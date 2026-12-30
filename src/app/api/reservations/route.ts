@@ -3,7 +3,7 @@ import { getExperience, isPublic } from "@/lib/catalog";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { totalUSD as getTotalUSD } from "@/lib/money";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
-import { formatDay, formatTime } from "@/lib/dates";
+import { commissionUSD, formatWhen, freeCancelUntil } from "@/lib/policy";
 import { createPaymentLink } from "@/lib/wompi";
 
 type ReservationErrors = Partial<
@@ -133,7 +133,11 @@ export async function POST(request: Request) {
       .eq("id", departureId)
       .single<{ starts_on: string; start_time: string }>()
       .throwOnError();
-    const when = `${formatDay(departure.starts_on, reservationLocale)}, ${formatTime(departure.start_time, reservationLocale)}`;
+    const when = formatWhen(
+      departure.starts_on,
+      departure.start_time,
+      reservationLocale,
+    );
 
     const paymentLink = await createPaymentLink({
       reference: confirmationCode,
@@ -151,6 +155,11 @@ export async function POST(request: Request) {
       .update({
         payment_url: paymentLink.url,
         wompi_link_id: paymentLink.linkId,
+        commission_usd: commissionUSD(totalUSD),
+        free_cancel_until: freeCancelUntil(
+          departure.starts_on,
+          departure.start_time,
+        ).toISOString(),
       })
       .eq("id", hold.reservation_id)
       .throwOnError();

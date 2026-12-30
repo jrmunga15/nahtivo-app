@@ -150,7 +150,10 @@ export default function BookingForm({
       >
         {submitting ? t.submitting : t.submit}
       </button>
-      <p className="mt-4">{t.payNote}</p>
+      <p className="mt-4 font-bold">
+        {date?.cancelRule ?? dict.cancelRule.general}
+      </p>
+      <p className="mt-2">{t.payNote}</p>
     </>
   );
 

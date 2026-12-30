@@ -30,7 +30,7 @@ travelers find, book and pay for an experience with a local guide.
 - **Teach as you go.** Use plain language, say what changes for visitors, then
   add a short explanation of the technical why. Define a term the first time.
 - **Never look generic.** This is what frustrates Jose most. See below.
-- For anything visual, show screenshots at phone and desktop width.
+- Show visual work as phone and desktop screenshots.
 - Reply in the language Jose writes in.
 
 ## Brand and copy
@@ -99,10 +99,17 @@ travelers find, book and pay for an experience with a local guide.
 - **Only the signed Wompi webhook may mark a reservation paid.** The redirect
   back from Wompi proves nothing. `getSupabaseAdminClient()` bypasses RLS, so
   use it only after verifying the caller another way.
+- **Money rules (Jose, 2026-12-30), in `src/lib/policy.ts`:** Nahtivo keeps 15%
+  of the price; travelers cancel with a full refund until 48 hours before. Each
+  reservation stores its own copy, so a change never rewrites old promises.
+  Refunds are made by hand in Wompi's panel, then marked in `/admin`.
+- **An email must never break a booking:** send with `after()`. The state of
+  the database, Wompi and Resend keys shows in `/admin/conexiones`.
 - **Environment variables** live in Vercel and `.env.local`, never in git:
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `WOMPI_APP_ID`, `WOMPI_API_SECRET`,
-  `WOMPI_NOTIFY_EMAILS`, `WAITLIST_MODE`.
+  `WOMPI_NOTIFY_EMAILS`, `RESEND_API_KEY`, `EMAIL_FROM`, `NOTIFY_EMAILS`,
+  `WAITLIST_MODE`.
 
 ## Keeping this file useful
 
@@ -115,4 +122,4 @@ one line what changed. Update it when:
 - a line here is no longer true: fix or delete it
 
 Leave out task status, change history, secrets, and anything obvious from the
-code. Aim for under 120 lines. If it grows past that, trim before adding.
+code. Aim for under 130 lines. If it grows past that, trim before adding.
