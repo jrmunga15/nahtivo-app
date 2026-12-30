@@ -15,13 +15,13 @@ looks and works.
 **Current goal (set 2026-12-30):** build the first real version of the product:
 travelers find, book and pay for an experience with a local guide.
 
-- **Tours only.** Academy and content for businesses wait until tours work.
+- **Tours only.** Academy and business content wait until tours work.
 - **Rethink the product and every screen, keep the base:** accounts, database,
   payments and languages. Existing design and sample content can be replaced.
 - **No guide has agreed yet.** Jose knows people to ask. Prefer work that gets
   one real guide to one real paid booking over adding more features.
-- **Guides must pass Nahtivo Academy's initial course first**, then get a card,
-  not a "carné de guía" (only CORSATUR gives it). Never publish the 15/85 split.
+- **Guides pass Nahtivo Academy's initial course first** (a short one if they hold
+  CORSATUR's "carné de guía"; never call ours that). Never publish the 15/85 split.
 - **The waitlist page was only for a pitch (November 2026).** Leave it as is
   until Jose opens the new version.
 
