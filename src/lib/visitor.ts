@@ -23,7 +23,7 @@ export async function visitorFingerprint() {
 }
 
 export async function allowAttempt(
-  kind: "book-date" | "book" | "find-email" | "find" | "cancel",
+  kind: "book-date" | "book" | "find-email" | "find" | "cancel" | "notify",
   who: string,
   max: number,
   minutes: number,

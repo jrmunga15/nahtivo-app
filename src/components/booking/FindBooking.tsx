@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Field from "@/components/Field";
 import { findBookings } from "@/lib/booking-actions";
+import { useFocusOnError } from "@/lib/use-focus-on-error";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -17,6 +18,7 @@ export default function FindBooking({
 }) {
   const t = dict.reservation.find;
   const [state, action, pending] = useActionState(findBookings, { email: "" });
+  useFocusOnError("find-email", state);
   const messages: Record<string, string> = { ...dict.booking.errors, ...t.errors };
   const title =
     "font-display text-[clamp(2.2rem,5vw,3.5rem)] leading-[1.05] text-balance";
@@ -55,7 +57,6 @@ export default function FindBooking({
           autoComplete="email"
           autoCapitalize="none"
           defaultValue={state.email}
-          autoFocus={Boolean(state.error)}
           error={state.error && (messages[state.error] ?? messages.generic)}
         />
         <button

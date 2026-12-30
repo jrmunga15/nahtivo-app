@@ -20,8 +20,10 @@ travelers find, book and pay for an experience with a local guide.
   payments and languages. Existing design and sample content can be replaced.
 - **No guide has agreed yet.** Jose knows people to ask. Prefer work that gets
   one real guide to one real paid booking over adding more features.
-- **The waitlist was only for the EWC pitch (November 2026).** Leave that page
-  up, without polishing it, until the new version is ready and Jose opens it.
+- **Guides must pass Nahtivo Academy's initial course first**, then get a card
+  or similar. Never promise otherwise, or publish the 15% / 85% split.
+- **The waitlist page was only for a pitch (November 2026).** Leave it as is
+  until Jose opens the new version.
 
 ## Working with Jose
 
@@ -31,8 +33,8 @@ travelers find, book and pay for an experience with a local guide.
   branch without asking first.
 - Merging to `main` deploys to the live site through Vercel, so never merge or
   push to `main` without Jose's approval.
-- **Teach as you go.** Use plain language, say what changes for visitors, then
-  add a short explanation of the technical why. Define a term the first time.
+- **Teach as you go.** In plain language, say what changes for visitors, then
+  briefly the technical why. Define a term the first time.
 - **Never look generic.** This is what frustrates Jose most. See below.
 - Reply in the language Jose writes in.
 
@@ -69,14 +71,12 @@ for admins, so send screenshots.
 - In `public/`, only `landing/hero.jpg` and `foto1`-`foto3.jpg` look like the
   real Ahuachapán. The rest look like stock: don't use them without asking.
 - Don't say "certificados" until real guides are certified.
-- Never invent guides, reviews, prices or certifications. Guides and
-  experiences are real people and offers that Jose adds in `/admin`.
+- Never invent guides, reviews, prices or certifications.
 
 ## Commands
 
 - `npm run dev`: local site on port 3000
-- `npm run lint` and `npm run build`: both must pass before pushing. They are
-  independent, so run them at the same time.
+- `npm run lint` and `npm run build` (at the same time): both must pass to push.
 - Most pages fail without the two `NEXT_PUBLIC_SUPABASE_*` variables set. In a
   fresh environment, use dummy values plus a stub server, never production.
 - To test against a real database, run `npx supabase start` outside this repo
@@ -87,8 +87,8 @@ for admins, so send screenshots.
 
 - **Waitlist mode is on unless `WAITLIST_MODE=off`.** While on, `src/proxy.ts`
   redirects every localized page except the home, terms and privacy pages.
-  Signed-in admins can open the rest, so Jose can preview on the live site.
-  The new home is at `/es/inicio` meanwhile; link home with `homePath()`.
+  Signed-in admins can open the rest. The new home is at `/es/inicio`
+  meanwhile; link home with `homePath()`. It changes with 0, 1 or more guides.
 - **There are two root layouts**, `[locale]/layout.tsx` and `admin/layout.tsx`,
   so `<html lang>` can match the language. Shared markup is in `HtmlShell.tsx`;
   don't add `src/app/layout.tsx` back.

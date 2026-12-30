@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import Field from "@/components/Field";
 import { cancelPrivateBooking } from "@/lib/booking-actions";
+import { useFocusOnError } from "@/lib/use-focus-on-error";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -23,6 +24,7 @@ export default function CancelForm({
   const [state, action, pending] = useActionState(cancelPrivateBooking, {
     email: "",
   });
+  useFocusOnError("cancel-email", state);
   const button =
     "flex min-h-14 w-full items-center justify-center rounded-xl px-6 font-display text-xl";
 
@@ -42,7 +44,6 @@ export default function CancelForm({
         autoComplete="email"
         autoCapitalize="none"
         defaultValue={state.email}
-        autoFocus={Boolean(state.error)}
         error={state.error && t.errors[state.error]}
       />
       <div className="mt-6 grid gap-3">

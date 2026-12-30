@@ -7,13 +7,21 @@ import {
   type Experience,
 } from "@/lib/catalog";
 import { formatShortDay, formatTime } from "@/lib/dates";
+import { whatsAppUrl } from "@/lib/social";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { spotsText } from "@/lib/spots";
 import AppShell from "./AppShell";
+import NotifyForm from "./NotifyForm";
 import ScrollToHash from "./ScrollToHash";
 
 const DATES_SHOWN = 6;
+
+const heading =
+  "font-display text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.04] text-balance";
+
+const boardRowPhone =
+  "max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:gap-x-4 max-lg:gap-y-1";
 
 const container = "mx-auto w-full max-w-[1160px] px-5 sm:px-8";
 
@@ -45,12 +53,17 @@ export default async function HomePage({
       const theirs = experiences.filter((e) => e.guide.id === guide.id);
       return {
         guide,
+        outings: theirs.length,
         href:
           theirs.length === 1
             ? experiencePath(theirs[0])
             : `/${locale}/guias/${guide.slug}`,
       };
     });
+
+  // The home changes by itself as guides are published in /admin: none, one
+  // person who gets the whole opening, or several to choose from.
+  const solo = guides.length === 1 ? guides[0] : null;
 
   const usedTowns = towns
     .filter((town) => experiences.some((e) => e.townSlug === town.slug))
@@ -72,70 +85,95 @@ export default async function HomePage({
       <ScrollToHash />
       {notice}
 
-      <Opening t={t}>
-            {departures.length > 0 ? (
-              <>
-                <div
-                  aria-hidden
-                  className={`${boardRow} py-3 text-[15px] font-bold text-white/75 max-lg:hidden`}
-                >
-                  <span>{t.board.day}</span>
-                  <span>{t.board.time}</span>
-                  <span>{t.board.outing}</span>
-                  <span>{t.board.guide}</span>
-                  <span className="text-right">{t.board.spots}</span>
-                </div>
-                <ul className="divide-y-2 divide-dashed divide-white/25 lg:border-t-2 lg:border-dashed lg:border-white/25">
-                  {departures.slice(0, DATES_SHOWN).map((departure) => {
-                    const { experience, spotsLeft } = departure;
-                    return (
-                      <li key={departure.id}>
-                        <Link
-                          href={`${experiencePath(experience)}#fechas`}
-                          className={`group ${boardRow} py-5 max-lg:grid max-lg:grid-cols-[1fr_auto] max-lg:gap-x-4 max-lg:gap-y-1`}
-                        >
-                          <span className="font-display text-[22px] whitespace-nowrap text-sol lg:text-2xl">
-                            <span className="inline-block first-letter:uppercase">
-                              {formatShortDay(departure.startsOn, locale)}
-                            </span>
-                          </span>
-                          <span className="whitespace-nowrap max-lg:self-center max-lg:justify-self-end">
-                            {formatTime(departure.startTime, locale)}
-                          </span>
-                          <span className="font-display text-xl leading-tight group-hover:underline max-lg:col-span-2 lg:text-[22px]">
-                            {experience.title[locale]}
-                          </span>
-                          <span>{experience.guide.name}</span>
-                          <span
-                            className={`text-right font-bold ${spotsLeft === 0 ? "text-white/70" : ""}`}
-                          >
-                            {spotsText(spotsLeft, dict)}
-                          </span>
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </>
-            ) : (
-              <div className="py-8">
-                <p className="font-display text-2xl leading-tight text-sol">
-                  {t.board.emptyTitle}
-                </p>
-                <p className="mt-3 max-w-xl text-lg">{t.board.emptyBody}</p>
-              </div>
-            )}
-            {experiences.length > 0 && (
-              <Link
-                href={`/${locale}/tours`}
-                className="mt-2 inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-sol"
-              >
-                {t.board.seeAll}
-              </Link>
-            )}
+      <Opening
+        id={solo ? "guias" : undefined}
+        top={
+          solo ? (
+            <SoloGuide {...solo} locale={locale} t={t} />
+          ) : guides.length === 0 ? (
+            <Launch t={t} />
+          ) : (
+            <Headline title={t.title} subtitle={t.subtitle} />
+          )
+        }
+      >
+        {departures.length > 0 ? (
+          <Board t={t}>
+            {departures.slice(0, DATES_SHOWN).map((departure) => {
+              const { experience, spotsLeft } = departure;
+              return (
+                <li key={departure.id}>
+                  <Link
+                    href={`${experiencePath(experience)}#fechas`}
+                    className={`group ${boardRow} ${boardRowPhone} py-5`}
+                  >
+                    <span className="font-display text-[22px] whitespace-nowrap text-sol lg:text-2xl">
+                      <span className="inline-block first-letter:uppercase">
+                        {formatShortDay(departure.startsOn, locale)}
+                      </span>
+                    </span>
+                    <span className="whitespace-nowrap max-lg:self-center max-lg:justify-self-end">
+                      {formatTime(departure.startTime, locale)}
+                    </span>
+                    <span className="font-display text-xl leading-tight group-hover:underline max-lg:col-span-2 lg:text-[22px]">
+                      {experience.title[locale]}
+                    </span>
+                    <span>{experience.guide.name}</span>
+                    <span
+                      className={`text-right font-bold ${spotsLeft === 0 ? "text-white/70" : ""}`}
+                    >
+                      {spotsText(spotsLeft, dict)}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </Board>
+        ) : solo ? (
+          <Notify
+            dict={dict}
+            body={t.notify.bodyGuide.replace("{guide}", solo.guide.name)}
+          />
+        ) : guides.length === 0 ? (
+          <>
+            <Board t={t}>
+              <li className={`${boardRow} ${boardRowPhone} py-5`}>
+                <span className="font-display text-[22px] text-sol lg:text-2xl">
+                  {t.launch.day}
+                </span>
+                <span className="max-lg:self-center max-lg:justify-self-end">
+                  {t.launch.time}
+                </span>
+                <span className="font-display text-xl leading-tight max-lg:col-span-2 lg:text-[22px]">
+                  {t.launch.outing}
+                </span>
+                <span>{t.launch.guide}</span>
+                <span className="text-right font-bold">{t.launch.spots}</span>
+              </li>
+            </Board>
+            <div className="border-t-2 border-dashed border-white/25">
+              <Notify dict={dict} body={t.notify.body} />
+            </div>
+          </>
+        ) : (
+          <div className="py-8">
+            <p className="font-display text-2xl leading-tight text-sol">
+              {t.board.emptyTitle}
+            </p>
+            <p className="mt-3 max-w-xl text-lg">{t.board.emptyBody}</p>
+          </div>
+        )}
+        {experiences.length > 1 && (
+          <Link
+            href={`/${locale}/tours`}
+            className="mt-2 inline-flex min-h-11 items-center font-bold underline underline-offset-4 hover:text-sol"
+          >
+            {t.board.seeAll}
+          </Link>
+        )}
       </Opening>
 
-      {guides.length > 0 && (
+      {guides.length > 1 && (
         <section id="guias" className="bg-crema py-14 md:py-20">
           <div className={container}>
             <h2 className="max-w-3xl font-display text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.04] text-balance">
@@ -181,18 +219,10 @@ export default async function HomePage({
         </section>
       )}
 
-      {usedTowns.length > 0 && (
+      {guides.length > 1 && usedTowns.length > 0 && (
         <section className="bg-rios text-white">
           <div className="mx-auto grid w-full max-w-[1160px] md:grid-cols-2 md:items-center md:gap-14 md:px-8">
-            <div className="relative h-[340px] md:h-[560px]">
-              <Image
-                src="/landing/foto1.jpg"
-                alt={t.townsPhotoAlt}
-                fill
-                sizes="(min-width: 768px) 550px, 100vw"
-                className="object-cover"
-              />
-            </div>
+            <TownPhoto alt={t.townsPhotoAlt} />
             <div className="px-5 py-11 sm:px-8 md:px-0">
               <h2 className="font-display text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.04] text-balance">
                 {t.townsTitle}
@@ -219,7 +249,9 @@ export default async function HomePage({
         </section>
       )}
 
-      <section className="bg-sol py-14 md:py-20">
+      {guides.length === 0 && <Recruit t={t} id="guias" first />}
+
+      <section className={`${solo ? "bg-crema" : "bg-sol"} py-14 md:py-20`}>
         <p
           className={`${container} font-display text-[clamp(1.75rem,4vw,3.25rem)] leading-[1.36]`}
         >
@@ -230,13 +262,137 @@ export default async function HomePage({
           {t.howAfter}
         </p>
       </section>
+
+      {solo && (
+        <>
+          {departures.length > 0 && (
+            <section className="bg-rios text-white">
+              <div className="mx-auto grid w-full max-w-[1160px] md:grid-cols-2 md:items-center md:gap-14 md:px-8">
+                <TownPhoto alt={t.townsPhotoAlt} />
+                <div className="px-5 py-11 sm:px-8 md:px-0">
+                  <h2 className={heading}>{t.launch.startTitle}</h2>
+                  <p className="mt-4 mb-7 text-xl">
+                    {t.launch.startBody.replace("{guide}", solo.guide.name)}
+                  </p>
+                  <NotifyForm dict={dict} on="rios" />
+                </div>
+              </div>
+            </section>
+          )}
+          <Recruit t={t} id="ser-guia" />
+        </>
+      )}
     </AppShell>
   );
 }
 
-// The headline and the departure board, shared with the loading screen so
-// nothing moves when the dates arrive.
+// Shared with the loading screen, so nothing moves when the dates arrive.
 function Opening({
+  id,
+  top,
+  children,
+}: {
+  id?: string;
+  top: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="bg-sol pt-10 md:pt-16">
+      <div className={`${container} pb-10`}>{top}</div>
+      <div id="salidas" className={`${container} max-md:px-0`}>
+        <div className="bg-bosque px-5 pt-3 pb-6 text-white md:rounded-t-2xl md:px-8">
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Headline({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <>
+      <h1 className="max-w-5xl font-display text-[clamp(2.7rem,8.4vw,7rem)] leading-[1.02] text-balance">
+        {title}
+      </h1>
+      <p className="mt-6 max-w-xl text-xl font-medium md:text-[22px]">
+        {subtitle}
+      </p>
+    </>
+  );
+}
+
+const besidePhoto =
+  "font-display text-[clamp(2.6rem,6.6vw,5.25rem)] leading-[1.02] text-balance break-words";
+
+function Launch({ t }: { t: Dictionary["home"] }) {
+  return (
+    <div className="grid gap-7 md:grid-cols-[1fr_minmax(0,420px)] md:items-center md:gap-14">
+      <div>
+        <h1 className={besidePhoto}>{t.launch.title}</h1>
+        <p className="mt-5 max-w-xl text-xl">{t.launch.subtitle}</p>
+      </div>
+      <div className="relative h-[260px] overflow-hidden rounded-2xl border-4 border-bosque md:h-[480px]">
+        <Image
+          src="/landing/foto3.jpg"
+          alt={t.launch.photoAlt}
+          fill
+          preload
+          sizes="(min-width: 768px) 420px, 100vw"
+          className="object-cover"
+        />
+      </div>
+    </div>
+  );
+}
+
+function SoloGuide({
+  guide,
+  href,
+  outings,
+  locale,
+  t,
+}: {
+  guide: Experience["guide"];
+  href: string;
+  outings: number;
+  locale: Locale;
+  t: Dictionary["home"];
+}) {
+  return (
+    <div className="grid gap-7 md:grid-cols-[minmax(0,420px)_1fr] md:items-center md:gap-14">
+      <div className="relative h-[360px] overflow-hidden rounded-2xl border-4 border-bosque bg-verde md:h-[500px]">
+        {guide.photoUrl && (
+          <Image
+            src={guide.photoUrl}
+            alt={guide.name}
+            fill
+            preload
+            sizes="(min-width: 768px) 420px, 100vw"
+            className="object-cover"
+          />
+        )}
+      </div>
+      <div className="min-w-0">
+        <h1 className={besidePhoto}>
+          {t.launch.oneTitle
+            .replace("{guide}", guide.name)
+            .replace("{town}", getTownName(guide.townSlug))}
+        </h1>
+        <p className="mt-5 line-clamp-6 max-w-xl text-xl">
+          {guide.bio[locale]}
+        </p>
+        <Link
+          href={href}
+          className="mt-6 flex min-h-14 items-center justify-center rounded-xl bg-bosque px-6 text-center font-display text-xl text-white hover:bg-verde md:inline-flex"
+        >
+          {outings === 1 ? t.launch.oneCta : t.launch.oneCtaMany}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function Board({
   t,
   children,
 }: {
@@ -244,21 +400,99 @@ function Opening({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-sol pt-10 md:pt-16">
-      <div className={container}>
-        <h1 className="max-w-5xl font-display text-[clamp(2.7rem,8.4vw,7rem)] leading-[1.02] text-balance">
-          {t.title}
-        </h1>
-        <p className="mt-6 mb-10 max-w-xl text-xl font-medium md:text-[22px]">
-          {t.subtitle}
-        </p>
+    <>
+      <h2 className="sr-only">{t.board.title}</h2>
+      <div
+        aria-hidden
+        className={`${boardRow} py-3 text-[15px] font-bold text-white/75 max-lg:hidden`}
+      >
+        <span>{t.board.day}</span>
+        <span>{t.board.time}</span>
+        <span>{t.board.outing}</span>
+        <span>{t.board.guide}</span>
+        <span className="text-right">{t.board.spots}</span>
       </div>
+      <ul className="divide-y-2 divide-dashed divide-white/25 lg:border-t-2 lg:border-dashed lg:border-white/25">
+        {children}
+      </ul>
+    </>
+  );
+}
 
-      <div id="salidas" className={`${container} max-md:px-0`}>
-        <div className="bg-bosque px-5 pt-3 pb-6 text-white md:rounded-t-2xl md:px-8">
-          <h2 className="sr-only">{t.board.title}</h2>
-          {children}
+function Notify({ dict, body }: { dict: Dictionary; body: string }) {
+  return (
+    <div className="grid gap-5 py-7 lg:grid-cols-2 lg:items-center lg:gap-12">
+      <div>
+        <h2 className="font-display text-[26px] leading-tight text-balance">
+          {dict.home.notify.title}
+        </h2>
+        <p className="mt-2 text-lg">{body}</p>
+      </div>
+      <NotifyForm dict={dict} on="bosque" />
+    </div>
+  );
+}
+
+function TownPhoto({ alt }: { alt: string }) {
+  return (
+    <div className="relative h-[340px] md:h-[560px]">
+      <Image
+        src="/landing/foto1.jpg"
+        alt={alt}
+        fill
+        sizes="(min-width: 768px) 550px, 100vw"
+        className="object-cover"
+      />
+    </div>
+  );
+}
+
+function Recruit({
+  t,
+  id,
+  first = false,
+}: {
+  t: Dictionary["home"];
+  id: string;
+  first?: boolean;
+}) {
+  const { launch } = t;
+  return (
+    <section
+      id={id}
+      className={`bg-crema py-14 md:py-20 ${first ? "" : "border-t-4 border-bosque"}`}
+    >
+      <div className={`${container} grid gap-8 md:grid-cols-2 md:gap-16`}>
+        <div>
+          <h2 className={heading}>
+            {first ? launch.recruitTitle : launch.recruitTitleMore}
+          </h2>
+          <p className="mt-4 text-xl">{launch.recruitBody}</p>
+          <a
+            href={`${whatsAppUrl}?text=${encodeURIComponent(launch.recruitMessage)}`}
+            target="_blank"
+            className="mt-6 flex min-h-14 max-w-[420px] items-center justify-center rounded-xl bg-verde px-6 text-center font-display text-xl text-white hover:bg-bosque"
+          >
+            {launch.recruitCta}
+          </a>
+          <p className="mt-2 text-lg text-bosque/80">{launch.recruitHint}</p>
         </div>
+        <ol>
+          {launch.recruitSteps.map((step, index) => (
+            <li
+              key={step}
+              className="grid grid-cols-[48px_1fr] border-t-4 border-bosque py-5 text-xl"
+            >
+              <span
+                aria-hidden
+                className="font-display text-[28px] leading-none text-verde"
+              >
+                {index + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -277,14 +511,17 @@ export function HomeLoading({
   return (
     <AppShell locale={locale} dict={dict} loading>
       {notice}
-      <Opening t={dict.home}>
-        <p role="status" className="pt-5 pb-1 text-lg font-bold">
-          {dict.loading.outings}
-        </p>
-        <div
-          aria-hidden
-          className="divide-y-2 divide-dashed divide-white/25"
-        >
+      <Opening
+        top={
+          <p
+            role="status"
+            className="font-display text-[clamp(2.6rem,6.6vw,5.25rem)] leading-[1.02] text-balance"
+          >
+            {dict.loading.outings}
+          </p>
+        }
+      >
+        <div aria-hidden className="divide-y-2 divide-dashed divide-white/25">
           {["w-4/5", "w-3/5", "w-3/4", "w-2/3"].map((width) => (
             <div
               key={width}

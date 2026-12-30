@@ -28,7 +28,43 @@
     "noOutings": "No dates yet",
     "howBefore": "Pick a date,",
     "howHighlight": "pay by card",
-    "howAfter": "and your guide meets you there. That’s it."
+    "howAfter": "and your guide meets you there. That’s it.",
+    "launch": {
+      "title": "First the person. Then the outing.",
+      "subtitle": "With Nahtivo, you’ll head out with someone from Ahuachapán who shows you their town. We’re looking for the first person to take you.",
+      "photoAlt": "Ahuachapán’s church lit up at dusk, seen from above",
+      "day": "One Saturday",
+      "time": "To be set",
+      "outing": "The first outing",
+      "guide": "Looking for a guide",
+      "spots": "No date yet",
+      "oneTitle": "Head out with {guide}, from {town}.",
+      "oneCta": "See their outing",
+      "oneCtaMany": "See their outings",
+      "startTitle": "We’re starting with one person.",
+      "startBody": "{guide} is the first. When there’s another outing in Ahuachapán, we’ll let you know.",
+      "recruitTitle": "What if the first person is you?",
+      "recruitTitleMore": "Do you know a place like that too?",
+      "recruitBody": "You need to know a place better than anyone and enjoy talking about it. To become a guide, you’ll prepare in Nahtivo Academy’s starter course.",
+      "recruitSteps": [
+        "You tell us what you’d show: your coffee farm, your kitchen, the trail you know by heart.",
+        "You pass Nahtivo Academy’s starter course.",
+        "We put the outing together with you, and you open the dates that suit you."
+      ],
+      "recruitCta": "I want to be a guide",
+      "recruitHint": "Opens WhatsApp, so we can talk.",
+      "recruitMessage": "Hi, I’d like to be a Nahtivo guide. I’d love to show people "
+    },
+    "notify": {
+      "title": "Want to know when there’s a date?",
+      "body": "Just one email, the day the first outing opens.",
+      "bodyGuide": "Just one email, the day {guide} opens a first date.",
+      "submit": "Let me know",
+      "submitting": "Saving…",
+      "done": "Done, we’ll let you know.",
+      "doneBody": "We’ll write to {email}.",
+      "tooMany": "Too many tries. Wait an hour or message us on WhatsApp."
+    }
   },
   "experience": {
     "perPerson": "per person",

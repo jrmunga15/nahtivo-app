@@ -89,7 +89,7 @@ export default async function AdminPage() {
                     <td className="px-4 py-3 whitespace-nowrap text-bosque/70">
                       {formatDate(s.created_at)}
                     </td>
-                    <td className="px-4 py-3 text-bosque">{s.full_name}</td>
+                    <td className="px-4 py-3 text-bosque">{s.full_name || "—"}</td>
                     <td className="px-4 py-3 text-bosque/70">{s.email}</td>
                     <td className="px-4 py-3 text-bosque/70">
                       {interestLabels[s.interest] ?? s.interest}

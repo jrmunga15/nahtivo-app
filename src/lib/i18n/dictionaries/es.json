@@ -28,7 +28,43 @@
     "noOutings": "Sin fechas todavía",
     "howBefore": "Elegís la fecha,",
     "howHighlight": "pagás con tarjeta",
-    "howAfter": "y tu guía te espera en el punto. Eso es todo."
+    "howAfter": "y tu guía te espera en el punto. Eso es todo.",
+    "launch": {
+      "title": "Primero la persona. Después, el paseo.",
+      "subtitle": "En Nahtivo vas a salir con alguien de Ahuachapán que te enseña su pueblo. Estamos buscando a la primera persona que te lleve.",
+      "photoAlt": "La iglesia de Ahuachapán iluminada al atardecer, vista desde arriba",
+      "day": "Un sábado",
+      "time": "Por definir",
+      "outing": "La primera salida",
+      "guide": "Buscamos guía",
+      "spots": "Sin fecha aún",
+      "oneTitle": "Salí con {guide}, de {town}.",
+      "oneCta": "Conocé su salida",
+      "oneCtaMany": "Conocé sus salidas",
+      "startTitle": "Empezamos con una persona.",
+      "startBody": "{guide} es la primera. Cuando haya otra salida en Ahuachapán, te avisamos.",
+      "recruitTitle": "¿Y si la primera persona sos vos?",
+      "recruitTitleMore": "¿Vos también conocés un lugar así?",
+      "recruitBody": "Necesitás conocer un lugar mejor que nadie y que te guste contarlo. Para guiar, te preparamos en el curso inicial de Nahtivo Academy.",
+      "recruitSteps": [
+        "Nos contás qué enseñarías: tu cafetal, tu cocina, el sendero que te sabés de memoria.",
+        "Pasás el curso inicial de Nahtivo Academy.",
+        "Armamos la salida con vos y abrís las fechas que podés."
+      ],
+      "recruitCta": "Quiero ser guía",
+      "recruitHint": "Te abre WhatsApp, para platicar.",
+      "recruitMessage": "Hola, quiero ser guía en Nahtivo. Me gustaría enseñar "
+    },
+    "notify": {
+      "title": "¿Te avisamos cuando haya fecha?",
+      "body": "Un solo correo, el día que se abra la primera salida.",
+      "bodyGuide": "Un solo correo, el día que {guide} abra su primera fecha.",
+      "submit": "Avisame",
+      "submitting": "Guardando…",
+      "done": "Listo, te avisamos.",
+      "doneBody": "Te vamos a escribir a {email}.",
+      "tooMany": "Probaste demasiadas veces. Esperá una hora o escribinos por WhatsApp."
+    }
   },
   "experience": {
     "perPerson": "por persona",

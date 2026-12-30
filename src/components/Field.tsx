@@ -4,6 +4,8 @@ type FieldProps = {
   hint?: string;
   error?: string | null;
   multiline?: boolean;
+  // On a green or blue block, where red text alone would be hard to read.
+  onDark?: boolean;
 } & React.InputHTMLAttributes<HTMLInputElement> &
   Pick<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "rows">;
 
@@ -15,6 +17,7 @@ export default function Field({
   hint,
   error,
   multiline = false,
+  onDark = false,
   ...input
 }: FieldProps) {
   const describedBy = [error && `${id}-error`, hint && `${id}-hint`]
@@ -42,7 +45,11 @@ export default function Field({
       ) : (
         <input {...props} />
       )}
-      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+      {error && (
+        <FieldError id={`${id}-error`} onDark={onDark}>
+          {error}
+        </FieldError>
+      )}
       {hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-[17px] text-bosque/80">
           {hint}
@@ -54,13 +61,20 @@ export default function Field({
 
 export function FieldError({
   id,
+  onDark = false,
   children,
 }: {
   id: string;
+  onDark?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <p id={id} className="mt-1.5 text-lg font-bold text-red-700">
+    <p
+      id={id}
+      className={`mt-1.5 text-lg font-bold text-red-700 ${
+        onDark ? "rounded-lg bg-white px-3 py-2" : ""
+      }`}
+    >
       {children}
     </p>
   );
