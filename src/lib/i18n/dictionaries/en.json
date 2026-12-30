@@ -196,7 +196,7 @@
     },
     "privacy": {
       "title": "Privacy Policy",
-      "updated": "Last updated: October 2026",
+      "updated": "Last updated: December 2026",
       "sections": [
         {
           "heading": "What data we collect",
@@ -205,6 +205,10 @@
         {
           "heading": "What we use it for",
           "body": "We use this data only to confirm your booking or subscription and to get in touch with you. We do not sell or share your information with third parties for advertising purposes."
+        },
+        {
+          "heading": "Visit statistics",
+          "body": "We use Vercel Web Analytics to see how many people visit the site, which pages they view, from which country, on what type of device, and which link brought them here. It does not use cookies, and we do not connect it to your name or email."
         },
         {
           "heading": "Where it's stored",

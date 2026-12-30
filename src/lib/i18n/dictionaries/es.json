@@ -196,7 +196,7 @@
     },
     "privacy": {
       "title": "Política de privacidad",
-      "updated": "Última actualización: octubre de 2026",
+      "updated": "Última actualización: diciembre de 2026",
       "sections": [
         {
           "heading": "Qué datos recopilamos",
@@ -205,6 +205,10 @@
         {
           "heading": "Para qué los usamos",
           "body": "Usamos esos datos únicamente para confirmar tu reserva o suscripción y ponernos en contacto con vos. No vendemos ni compartimos tu información con terceros con fines publicitarios."
+        },
+        {
+          "heading": "Estadísticas de visitas",
+          "body": "Usamos Vercel Web Analytics para saber cuántas personas visitan el sitio, qué páginas ven, desde qué país, con qué tipo de dispositivo y desde qué enlace llegaron. No usa cookies y no lo vinculamos con tu nombre ni con tu correo."
         },
         {
           "heading": "Dónde se guardan",

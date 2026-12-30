@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { isValidLocale, locales } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isWaitlistMode } from "@/lib/siteMode";
+import SiteAnalytics from "@/components/SiteAnalytics";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -45,5 +46,10 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isValidLocale(locale)) notFound();
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <SiteAnalytics />
+    </>
+  );
 }

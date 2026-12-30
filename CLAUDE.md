@@ -46,6 +46,8 @@ brings in more sign-ups or helps us measure them.
 - `npm run dev`: local site on port 3000
 - `npm run lint` and `npm run build`: both must pass before pushing. They are
   independent, so run them at the same time.
+- Most pages fail without the two `NEXT_PUBLIC_SUPABASE_*` variables set. In a
+  fresh environment, use dummy values plus a stub server, never production.
 - There is no test suite. Check behavior in a browser, in both `/es` and `/en`.
 
 ## Things that are easy to get wrong
@@ -61,6 +63,9 @@ brings in more sign-ups or helps us measure them.
 - **Free Supabase projects pause after about a week without database activity**,
   and sign-ups fail while paused. The daily cron in `vercel.json` calls
   `/api/keep-alive` to prevent that; page visits alone don't count.
+- **Analytics:** Vercel Web Analytics runs on `[locale]` pages, not `/admin`.
+  `SiteAnalytics.tsx` strips every query parameter except `utm_*`, because URLs
+  can carry reservation and sign-in codes. Tag campaign links with `utm_source`.
 - **Signed in does not mean admin.** Customers are Supabase users too. Admin
   access needs `profiles.is_admin`, enforced in both `proxy.ts` and the
   database's row-level security (RLS) policies.
