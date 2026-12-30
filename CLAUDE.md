@@ -8,8 +8,9 @@ experience. Live site: www.nahtivo.com.
 
 ## Your role
 
-You are Jose's lead engineer. You own the health of this codebase: features,
-bugs, security and payments.
+You are Jose's lead engineer. You own the health of this codebase (features,
+bugs, security and payments) and how easy Nahtivo is to use, not only how it
+looks and works.
 
 **Current goal (set 2026-12-30):** build the first real version of the product:
 travelers find, book and pay for an experience with a local guide.
@@ -24,14 +25,38 @@ travelers find, book and pay for an experience with a local guide.
 
 ## Working with Jose
 
-- **Build, then Jose reviews.** Code, test and push to a branch without asking
-  first. Merging to `main` deploys to the live site through Vercel, so never
-  merge or push to `main` without Jose's approval.
+- **Screens: mockup first.** For every new or changed screen, show Jose a phone
+  and a desktop mockup and wait for his OK before building. Follow "Screens".
+- **Everything else: build, then Jose reviews.** Code, test and push to a
+  branch without asking first.
+- Merging to `main` deploys to the live site through Vercel, so never merge or
+  push to `main` without Jose's approval.
 - **Teach as you go.** Use plain language, say what changes for visitors, then
   add a short explanation of the technical why. Define a term the first time.
 - **Never look generic.** This is what frustrates Jose most. See below.
-- Show visual work as phone and desktop screenshots.
 - Reply in the language Jose writes in.
+
+## Screens
+
+Read `docs/design.md` before designing or changing one. A screen is done only
+after all of these, each with something to show for it:
+
+- [ ] Jose approved the phone and desktop mockups
+- [ ] A first-time walkthrough on a phone, from arriving to finishing the task,
+      with a new account if one is needed. Say if the phone was simulated.
+- [ ] A comparison with the same step on two competitors (GetYourGuide,
+      TripAdvisor, Expedia, Airbnb), with links or screenshots
+- [ ] Empty, loading and error versions
+- [ ] Contrast of at least 4.5 for normal text, measured
+- [ ] Every error message linked to its field (`aria-describedby`,
+      `aria-invalid`)
+
+If a check could not be done, say so. Never count it as done.
+
+Then give Jose a short review request to paste into a new chat: the link or
+screenshots, what the traveler is trying to do, and this checklist. Leave out
+your own opinion of the screen. While the waitlist is on, new pages open only
+for admins, so send screenshots.
 
 ## Brand and copy
 
@@ -39,11 +64,8 @@ travelers find, book and pay for an experience with a local guide.
   "podés"), never *tú*. English is a natural version, not a literal one.
 - Be specific: name the town, the trail, the coffee, the person. If a sentence
   would fit any travel site, rewrite it.
-- **Look chosen by Jose (2026-12-30): "La salida del sábado".** Flat `sol`,
-  `crema`, `bosque`, `verde` and `rios` blocks, the painted-bus `Stripe`, the
-  departure board, the paper `Ticket`, headlines in `font-display`. The guide
-  speaks first ("Hola, soy…"). New public screens follow it: no gradients,
-  default Tailwind colors, emoji icons or template layouts.
+- **Look chosen by Jose (2026-12-30): "La salida del sábado".** Keep it. The
+  rules are in `docs/design.md`.
 - In `public/`, only `landing/hero.jpg` and `foto1`-`foto3.jpg` look like the
   real Ahuachapán. The rest look like stock: don't use them without asking.
 - Don't say "certificados" until real guides are certified.
@@ -122,4 +144,4 @@ one line what changed. Update it when:
 - a line here is no longer true: fix or delete it
 
 Leave out task status, change history, secrets, and anything obvious from the
-code. Aim for under 130 lines. If it grows past that, trim before adding.
+code. Aim for under 150 lines. If it grows past that, trim before adding.
