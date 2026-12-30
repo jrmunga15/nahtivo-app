@@ -91,7 +91,15 @@ create policy "Users can view own profile" on profiles
 drop policy if exists "Users can update own profile" on profiles;
 create policy "Users can update own profile" on profiles
   for update to authenticated
-  using (auth.uid () = id);
+  using (auth.uid () = id)
+  with check (auth.uid () = id);
+
+-- RLS decide qué filas se pueden editar, pero no qué columnas. Sin esto,
+-- cualquier turista podría ponerse is_admin = true en su propio perfil.
+-- Solo nombre y teléfono son editables; is_admin se cambia únicamente
+-- desde el SQL Editor.
+revoke insert, update, delete, truncate on profiles from anon, authenticated;
+grant update (full_name, phone) on profiles to authenticated;
 
 -- Crea automáticamente el perfil cuando alguien se registra.
 create or replace function public.handle_new_user ()

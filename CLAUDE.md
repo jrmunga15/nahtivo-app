@@ -61,6 +61,8 @@ brings in more sign-ups or helps us measure them.
 - **Signed in does not mean admin.** Customers are Supabase users too. Admin
   access needs `profiles.is_admin`, enforced in both `proxy.ts` and the
   database's row-level security (RLS) policies.
+  RLS limits rows, not columns: customers can update only the `profiles`
+  columns granted in `schema.sql`, so grant new editable ones explicitly.
 - **Only the signed Wompi webhook may mark a reservation paid.** The redirect
   back from Wompi proves nothing. `getSupabaseAdminClient()` bypasses RLS, so
   use it only after verifying the caller another way.
