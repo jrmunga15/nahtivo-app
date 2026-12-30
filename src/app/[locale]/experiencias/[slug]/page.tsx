@@ -3,18 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { experiences, getExperienceBySlug } from "@/data/experiences";
-import { getGuideBySlug } from "@/data/guides";
+import { getCategory, getTownName } from "@/data/catalog";
+import { getExperience, isPublic } from "@/lib/catalog";
+import { formatUSD } from "@/lib/money";
 import { brandColorClasses } from "@/lib/colors";
 import GuideHighlight from "@/components/GuideHighlight";
 import BookingForm from "@/components/BookingForm";
+import DraftNotice from "@/components/DraftNotice";
 import AppShell from "@/components/AppShell";
 import ExperienceCardActions from "@/components/ExperienceCardActions";
 import { getCurrentUser } from "@/lib/account";
-
-export function generateStaticParams() {
-  return experiences.map((experience) => ({ slug: experience.slug }));
-}
 
 export default async function ExperiencePage({
   params,
@@ -22,14 +20,14 @@ export default async function ExperiencePage({
   const { locale, slug } = await params;
   if (!isValidLocale(locale)) notFound();
 
-  const experience = getExperienceBySlug(slug);
+  const experience = await getExperience(slug);
   if (!experience) notFound();
 
-  const guide = getGuideBySlug(experience.guideSlug);
-  if (!guide) notFound();
+  const category = getCategory(experience.categorySlug);
+  const isDraft = !isPublic(experience);
 
   const dict = await getDictionary(locale);
-  const color = brandColorClasses[experience.color];
+  const color = brandColorClasses[category.color];
   const detailPath = `/${locale}/experiencias/${experience.slug}`;
   const { user, profile } = await getCurrentUser();
 
@@ -54,6 +52,7 @@ export default async function ExperiencePage({
   return (
     <AppShell locale={locale} dict={dict}>
       <div className="mx-auto w-full max-w-5xl px-6 py-10">
+        {isDraft && <DraftNotice />}
         <Link
           href={`/${locale}/tours`}
           className="text-sm font-semibold text-rios hover:underline"
@@ -64,18 +63,15 @@ export default async function ExperiencePage({
         <div
           className={`relative mt-4 h-64 overflow-hidden rounded-2xl sm:h-80 ${color.bg}`}
         >
-          <Image
-            src={experience.image}
-            alt=""
-            fill
-            priority
-            sizes="(min-width: 1024px) 896px, 100vw"
-            className="object-cover"
-          />
-          {experience.isNew && (
-            <span className="absolute top-4 left-4 rounded-full bg-acento px-3 py-1 text-xs font-bold text-bosque shadow">
-              {dict.home.newBadge}
-            </span>
+          {experience.photoUrl && (
+            <Image
+              src={experience.photoUrl}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 896px, 100vw"
+              className="object-cover"
+            />
           )}
           <ExperienceCardActions
             slug={experience.slug}
@@ -95,20 +91,24 @@ export default async function ExperiencePage({
             <span
               className={`inline-block w-fit rounded-full px-3 py-1 text-xs font-semibold ${color.bgSoft} ${color.text}`}
             >
-              {experience.category[locale]}
+              {category.name[locale]}
             </span>
             <h1 className="mt-2 font-heading text-3xl font-extrabold text-bosque">
               {experience.title[locale]}
             </h1>
             <p className="mt-1 flex items-center gap-1 text-bosque/60">
-              <span aria-hidden>📍</span> {experience.location[locale]}
+              <span aria-hidden>📍</span> {getTownName(experience.townSlug)}
             </p>
 
             <div className="mt-6">
               <p className="mb-2 text-xs font-bold tracking-wide text-bosque/50 uppercase">
                 {dict.experience.yourGuide}
               </p>
-              <GuideHighlight guide={guide} locale={locale} dict={dict} />
+              <GuideHighlight
+                guide={experience.guide}
+                locale={locale}
+                dict={dict}
+              />
             </div>
 
             <div className="mt-8 grid grid-cols-3 gap-3 rounded-2xl bg-bosque/5 p-4 text-center">
@@ -134,42 +134,46 @@ export default async function ExperiencePage({
               </p>
             </section>
 
-            <section className="mt-8">
-              <h2 className="font-heading text-xl font-bold text-bosque">
-                {dict.experience.highlights}
-              </h2>
-              <ul className="mt-4 space-y-4">
-                {experience.highlights[locale].map((item, index) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${color.bgSoft} ${color.text}`}
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <p className="pt-0.5 text-bosque/80">{item}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {experience.highlights[locale].length > 0 && (
+              <section className="mt-8">
+                <h2 className="font-heading text-xl font-bold text-bosque">
+                  {dict.experience.highlights}
+                </h2>
+                <ul className="mt-4 space-y-4">
+                  {experience.highlights[locale].map((item, index) => (
+                    <li key={item} className="flex items-start gap-3">
+                      <span
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${color.bgSoft} ${color.text}`}
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <p className="pt-0.5 text-bosque/80">{item}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
-            <section className="mt-8">
-              <h2 className="font-heading text-xl font-bold text-bosque">
-                {dict.experience.includes}
-              </h2>
-              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                {experience.includes[locale].map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2 rounded-xl bg-bosque/5 p-3 text-sm text-bosque/80"
-                  >
-                    <span className="text-verde" aria-hidden>
-                      ✓
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {experience.includes[locale].length > 0 && (
+              <section className="mt-8">
+                <h2 className="font-heading text-xl font-bold text-bosque">
+                  {dict.experience.includes}
+                </h2>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {experience.includes[locale].map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2 rounded-xl bg-bosque/5 p-3 text-sm text-bosque/80"
+                    >
+                      <span className="text-verde" aria-hidden>
+                        ✓
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             <section className="mt-8">
               <h2 className="font-heading text-xl font-bold text-bosque">
@@ -187,7 +191,7 @@ export default async function ExperiencePage({
                 {dict.experience.priceFrom}
               </p>
               <p className="font-heading text-3xl font-extrabold">
-                ${experience.priceUSD}{" "}
+                {formatUSD(experience.priceUSD)}{" "}
                 <span className="text-base font-normal text-white/70">
                   {dict.experience.perPerson}
                 </span>
@@ -195,7 +199,7 @@ export default async function ExperiencePage({
             </div>
 
             <div className="mt-4">
-              {user ? (
+              {isDraft ? null : user ? (
                 <BookingForm
                   experience={experience}
                   locale={locale}

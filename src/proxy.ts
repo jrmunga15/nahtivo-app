@@ -7,23 +7,30 @@ const waitlistAllowedPages = /^(terminos|privacidad)(\/|$)/;
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (isWaitlistMode()) {
-    const localePage = pathname.match(/^\/(es|en)\/(.+)$/);
-    if (localePage && !waitlistAllowedPages.test(localePage[2])) {
-      const url = request.nextUrl.clone();
-      url.pathname = `/${localePage[1]}`;
-      url.search = "";
-      return NextResponse.redirect(url);
-    }
-  }
+  const localePage = pathname.match(/^\/(es|en)\/(.+)$/);
+  const isClosedPage =
+    isWaitlistMode() &&
+    localePage !== null &&
+    !waitlistAllowedPages.test(localePage[2]);
 
   let response = NextResponse.next({ request });
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+  // Keeps any session cookie that was just refreshed, or the user would be
+  // signed out by the redirect.
+  const redirectTo = (path: string) => {
+    const url = request.nextUrl.clone();
+    url.pathname = path;
+    url.search = "";
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  };
+
   if (!supabaseUrl || !supabaseAnonKey) {
-    return response;
+    return isClosedPage ? redirectTo(`/${localePage[1]}`) : response;
   }
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
@@ -47,38 +54,28 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAdminPath = pathname.startsWith("/admin");
-  const isLoginPage = pathname === "/admin/login";
+  const isAdmin = async () => {
+    // Customers are signed-in Supabase users too, so a session is not enough:
+    // only profiles flagged is_admin count.
+    if (!user) return false;
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("is_admin")
+      .eq("id", user.id)
+      .single();
+    return profile?.is_admin === true;
+  };
 
-  if (isAdminPath) {
-    if (!user && !isLoginPage) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/admin/login";
-      return NextResponse.redirect(url);
-    }
+  // Admins can open the closed pages, to preview the site before it opens.
+  if (isClosedPage && !(await isAdmin())) {
+    return redirectTo(`/${localePage[1]}`);
+  }
 
-    if (user && !isLoginPage) {
-      // Any Nahtivo customer can now be a signed-in Supabase Auth user, so
-      // being logged in is no longer enough to reach /admin — only profiles
-      // flagged is_admin may.
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("is_admin")
-        .eq("id", user.id)
-        .single();
-
-      if (!profile?.is_admin) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/";
-        return NextResponse.redirect(url);
-      }
-    }
-
-    if (user && isLoginPage) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/admin";
-      return NextResponse.redirect(url);
-    }
+  if (pathname === "/admin/login") {
+    if (user) return redirectTo("/admin");
+  } else if (pathname.startsWith("/admin")) {
+    if (!user) return redirectTo("/admin/login");
+    if (!(await isAdmin())) return redirectTo("/");
   }
 
   return response;

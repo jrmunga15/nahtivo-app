@@ -18,12 +18,11 @@
     "allFilter": "Todos",
     "categoryFilterLabel": "Tipo de experiencia",
     "cityFilterLabel": "Pueblo",
-    "noResults": "No hay experiencias con esos filtros todavía. Probá con otra combinación.",
-    "newBadge": "Nuevo"
+    "noResults": "No hay experiencias con esos filtros todavía. Probá con otra combinación."
   },
   "experience": {
     "yourGuide": "Tu guía",
-    "certifiedGuide": "Guía certificado por Nahtivo",
+    "localGuide": "Guía local",
     "priceFrom": "Desde",
     "perPerson": "por persona",
     "personUnit": "persona",
@@ -45,7 +44,6 @@
     "bookExperience": "Reservar esta experiencia"
   },
   "guide": {
-    "certifiedSince": "Certificado por Nahtivo desde",
     "languages": "Idiomas",
     "about": "Sobre",
     "specialties": "Especialidades",

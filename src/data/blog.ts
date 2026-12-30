@@ -1,4 +1,4 @@
-import type { LocalizedList, LocalizedText } from "./guides";
+import type { LocalizedList, LocalizedText } from "./catalog";
 
 export type BlogPost = {
   slug: string;

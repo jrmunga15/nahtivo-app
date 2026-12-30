@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/admin";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 
 export async function signIn(formData: FormData) {
@@ -35,7 +36,7 @@ export async function deleteReservation(formData: FormData) {
   const id = formData.get("id");
   if (typeof id !== "string") return;
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = await requireAdmin();
   await supabase.from("reservations").delete().eq("id", id);
   revalidatePath("/admin");
 }
@@ -44,7 +45,7 @@ export async function deleteSubscriber(formData: FormData) {
   const id = formData.get("id");
   if (typeof id !== "string") return;
 
-  const supabase = await createServerSupabaseClient();
+  const supabase = await requireAdmin();
   await supabase.from("subscribers").delete().eq("id", id);
   revalidatePath("/admin");
 }

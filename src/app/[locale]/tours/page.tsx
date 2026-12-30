@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { experiences, categories, cities } from "@/data/experiences";
-import { getGuideBySlug } from "@/data/guides";
+import { categories, towns } from "@/data/catalog";
+import { getPublishedExperiences } from "@/lib/catalog";
 import ExperienceCard from "@/components/ExperienceCard";
 import AppShell from "@/components/AppShell";
 
@@ -19,11 +19,18 @@ export default async function ToursPage({
   const activeCity = typeof city === "string" ? city : undefined;
 
   const dict = await getDictionary(locale);
+  const experiences = await getPublishedExperiences();
+  const usedCategories = categories.filter((c) =>
+    experiences.some((e) => e.categorySlug === c.slug),
+  );
+  const usedTowns = towns.filter((t) =>
+    experiences.some((e) => e.townSlug === t.slug),
+  );
 
   const filteredExperiences = experiences.filter(
     (e) =>
       (!activeCategory || e.categorySlug === activeCategory) &&
-      (!activeCity || e.citySlug === activeCity),
+      (!activeCity || e.townSlug === activeCity),
   );
 
   const buildHref = (next: { category?: string; city?: string }) => {
@@ -70,13 +77,13 @@ export default async function ToursPage({
             >
               {dict.home.allFilter}
             </Link>
-            {categories.map((c) => (
+            {usedCategories.map((c) => (
               <Link
                 key={c.slug}
                 href={buildHref({ category: c.slug })}
                 className={pillClass(activeCategory === c.slug)}
               >
-                {c.emoji} {c.category[locale]}
+                {c.emoji} {c.name[locale]}
               </Link>
             ))}
           </div>
@@ -93,13 +100,13 @@ export default async function ToursPage({
             >
               {dict.home.allFilter}
             </Link>
-            {cities.map((c) => (
+            {usedTowns.map((c) => (
               <Link
                 key={c.slug}
                 href={buildHref({ city: c.slug })}
                 className={pillClass(activeCity === c.slug)}
               >
-                {c.city[locale]}
+                {c.name}
               </Link>
             ))}
           </div>
@@ -107,20 +114,14 @@ export default async function ToursPage({
 
         {filteredExperiences.length > 0 ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredExperiences.map((experience) => {
-              const guide = getGuideBySlug(experience.guideSlug);
-              if (!guide) return null;
-
-              return (
-                <ExperienceCard
-                  key={experience.slug}
-                  experience={experience}
-                  guide={guide}
-                  locale={locale}
-                  dict={dict}
-                />
-              );
-            })}
+            {filteredExperiences.map((experience) => (
+              <ExperienceCard
+                key={experience.slug}
+                experience={experience}
+                locale={locale}
+                dict={dict}
+              />
+            ))}
           </div>
         ) : (
           <p className="rounded-xl border border-bosque/10 bg-bosque/5 p-8 text-center text-bosque/60">

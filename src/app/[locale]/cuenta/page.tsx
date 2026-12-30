@@ -3,7 +3,6 @@ import Link from "next/link";
 import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/account";
-import { getExperienceBySlug } from "@/data/experiences";
 import AppShell from "@/components/AppShell";
 import ProfileForm from "@/components/account/ProfileForm";
 import { signOutCustomer } from "@/lib/account-actions";
@@ -45,6 +44,12 @@ export default async function AccountPage({
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .returns<Reservation[]>();
+
+  const { data: titles } = await supabase
+    .from("experiences")
+    .select("slug, title_es, title_en")
+    .in("slug", reservations?.map((r) => r.experience_slug) ?? [])
+    .returns<{ slug: string; title_es: string; title_en: string | null }[]>();
 
   const returnedReservation = returnedCode
     ? reservations?.find((r) => r.confirmation_code === returnedCode)
@@ -109,7 +114,9 @@ export default async function AccountPage({
           {reservations && reservations.length > 0 ? (
             <div className="space-y-3">
               {reservations.map((r) => {
-                const experience = getExperienceBySlug(r.experience_slug);
+                const experience = titles?.find(
+                  (e) => e.slug === r.experience_slug,
+                );
                 return (
                   <div
                     key={r.id}
@@ -117,7 +124,9 @@ export default async function AccountPage({
                   >
                     <div>
                       <p className="font-semibold text-bosque">
-                        {experience?.title[locale] ?? r.experience_slug}
+                        {(locale === "en" && experience?.title_en) ||
+                          experience?.title_es ||
+                          r.experience_slug}
                       </p>
                       <p className="text-sm text-bosque/60">
                         {r.reservation_date} · {r.people}{" "}

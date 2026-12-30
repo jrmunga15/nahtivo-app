@@ -1,4 +1,4 @@
-import type { BrandColor } from "@/data/experiences";
+import type { BrandColor } from "@/data/catalog";
 
 export const brandColorClasses: Record<
   BrandColor,

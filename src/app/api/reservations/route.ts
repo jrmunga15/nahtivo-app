@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { getExperienceBySlug } from "@/data/experiences";
+import { getExperience, isPublic } from "@/lib/catalog";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { totalUSD as getTotalUSD } from "@/lib/money";
 import { createPaymentLink } from "@/lib/wompi";
 
 type ReservationErrors = Partial<
@@ -44,10 +45,10 @@ export async function POST(request: Request) {
 
   const experience =
     typeof experienceSlug === "string"
-      ? getExperienceBySlug(experienceSlug)
+      ? await getExperience(experienceSlug)
       : undefined;
 
-  if (!experience) {
+  if (!experience || !isPublic(experience)) {
     return NextResponse.json(
       { ok: false, errors: {}, error: "unknown_experience" },
       { status: 404 },
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
     .toString(36)
     .slice(2, 8)
     .toUpperCase()}`;
-  const totalUSD = experience.priceUSD * peopleCount;
+  const totalUSD = getTotalUSD(experience.priceUSD, peopleCount);
   const reservationLocale = locale === "en" ? "en" : "es";
   const origin = new URL(request.url).origin;
 

@@ -45,9 +45,8 @@ travelers find, book and pay for an experience with a local guide.
 - Use the real photos in `public/`.
 - Don't say "certificados" until real guides are certified. The pages hidden
   by waitlist mode still say it.
-- **Guides, experiences and prices in `src/data/` are placeholders.** Don't
-  present them publicly as real people, offers, reviews or certifications.
-  Replace them before the full site opens.
+- Never invent guides, reviews, prices or certifications. Guides and
+  experiences are real people and offers that Jose adds in `/admin`.
 
 ## Commands
 
@@ -56,18 +55,24 @@ travelers find, book and pay for an experience with a local guide.
   independent, so run them at the same time.
 - Most pages fail without the two `NEXT_PUBLIC_SUPABASE_*` variables set. In a
   fresh environment, use dummy values plus a stub server, never production.
+- To test against a real database, run `npx supabase start` outside this repo
+  (needs Docker), load `schema.sql`, and point the two variables at it.
 - There is no test suite. Check behavior in a browser, in both `/es` and `/en`.
 
 ## Things that are easy to get wrong
 
 - **Waitlist mode is on unless `WAITLIST_MODE=off`.** While on, `src/proxy.ts`
-  redirects every localized page except the home, terms and privacy pages. To
-  work on the rest, put `WAITLIST_MODE=off` in `.env.local`.
+  redirects every localized page except the home, terms and privacy pages.
+  Signed-in admins can open the rest, so Jose can preview on the live site.
 - **There are two root layouts**, `[locale]/layout.tsx` and `admin/layout.tsx`,
   so `<html lang>` can match the language. Shared markup is in `HtmlShell.tsx`;
   don't add `src/app/layout.tsx` back.
 - **All interface text lives in both** `src/lib/i18n/dictionaries/es.json` and
   `en.json`. Add every key to both.
+- **Guides and experiences live in the database**, read through
+  `src/lib/catalog.ts`. RLS shows drafts to admins, so public lists must also
+  filter by status. Guide phones and notes stay in `guide_contacts`, never in
+  `guides`, which anyone can read.
 - **Database changes are manual.** `supabase/schema.sql` must stay safe to
   re-run, and Jose has to run it in the Supabase SQL Editor. Say so clearly
   whenever a change needs it.

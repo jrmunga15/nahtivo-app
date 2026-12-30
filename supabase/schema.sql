@@ -224,6 +224,149 @@ create policy "Users can insert own reservations" on reservations
     and wompi_transaction_id is null
   );
 
+-- ============================================================
+-- Catálogo: guías y experiencias (correr después de lo anterior)
+-- ============================================================
+-- El público solo ve lo que está 'published', y una experiencia solo se ve
+-- si su guía también está publicado. Todo se edita desde /admin.
+
+create or replace function public.is_admin ()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles where id = auth.uid () and is_admin = true
+  );
+$$;
+
+create table if not exists guides (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  status text not null default 'draft' check (status in ('draft', 'published')),
+  name text not null,
+  town_slug text not null,
+  photo_url text,
+  years_experience integer check (years_experience >= 0),
+  languages text[] not null default '{}',
+  bio_es text,
+  bio_en text,
+  specialties_es text[] not null default '{}',
+  specialties_en text[] not null default '{}',
+  created_at timestamptz not null default now(),
+  constraint guides_published_is_complete check (
+    status = 'draft' or (photo_url is not null and bio_es is not null)
+  )
+);
+
+-- Datos privados del guía, en su propia tabla: así ninguna consulta pública
+-- a "guides" puede mostrar el teléfono por accidente.
+create table if not exists guide_contacts (
+  guide_id uuid primary key references guides (id) on delete cascade,
+  phone text,
+  notes text
+);
+
+create table if not exists experiences (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  status text not null default 'draft' check (status in ('draft', 'published')),
+  guide_id uuid not null references guides (id) on delete restrict,
+  category_slug text not null,
+  town_slug text not null,
+  title_es text not null,
+  title_en text,
+  short_description_es text,
+  short_description_en text,
+  description_es text,
+  description_en text,
+  meeting_point_es text,
+  meeting_point_en text,
+  highlights_es text[] not null default '{}',
+  highlights_en text[] not null default '{}',
+  includes_es text[] not null default '{}',
+  includes_en text[] not null default '{}',
+  photo_url text,
+  price_usd numeric(8, 2) check (price_usd > 0),
+  duration_hours numeric(4, 1) check (duration_hours > 0),
+  group_size_max integer check (group_size_max > 0),
+  difficulty text not null default 'easy'
+    check (difficulty in ('easy', 'moderate', 'challenging')),
+  created_at timestamptz not null default now(),
+  constraint experiences_published_is_complete check (
+    status = 'draft' or (
+      photo_url is not null
+      and short_description_es is not null
+      and description_es is not null
+      and meeting_point_es is not null
+      and price_usd is not null
+      and duration_hours is not null
+      and group_size_max is not null
+    )
+  )
+);
+
+create index if not exists experiences_guide_id_idx on experiences (guide_id);
+
+alter table guides enable row level security;
+alter table guide_contacts enable row level security;
+alter table experiences enable row level security;
+
+revoke all on guides, guide_contacts, experiences from anon, authenticated;
+grant select on guides, experiences to anon, authenticated;
+grant insert, update, delete on guides, experiences to authenticated;
+grant select, insert, update, delete on guide_contacts to authenticated;
+grant all on guides, guide_contacts, experiences to service_role;
+
+drop policy if exists "Anyone can read published guides" on guides;
+create policy "Anyone can read published guides" on guides
+  for select to anon, authenticated
+  using (status = 'published');
+
+drop policy if exists "Admins manage guides" on guides;
+create policy "Admins manage guides" on guides
+  for all to authenticated
+  using (public.is_admin ())
+  with check (public.is_admin ());
+
+drop policy if exists "Admins manage guide contacts" on guide_contacts;
+create policy "Admins manage guide contacts" on guide_contacts
+  for all to authenticated
+  using (public.is_admin ())
+  with check (public.is_admin ());
+
+drop policy if exists "Anyone can read published experiences" on experiences;
+create policy "Anyone can read published experiences" on experiences
+  for select to anon, authenticated
+  using (
+    status = 'published'
+    and exists (
+      select 1 from guides
+      where guides.id = guide_id and guides.status = 'published'
+    )
+  );
+
+drop policy if exists "Admins manage experiences" on experiences;
+create policy "Admins manage experiences" on experiences
+  for all to authenticated
+  using (public.is_admin ())
+  with check (public.is_admin ());
+
+-- Fotos: cualquiera las ve, solo un admin las sube o las cambia.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('photos', 'photos', true, 5242880, array['image/jpeg'])
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Admins manage photos" on storage.objects;
+create policy "Admins manage photos" on storage.objects
+  for all to authenticated
+  using (bucket_id = 'photos' and public.is_admin ())
+  with check (bucket_id = 'photos' and public.is_admin ());
+
 -- Por último, marcá tu propia cuenta de admin (la que usás para entrar a
 -- /admin) como administradora. Reemplazá el correo y corré esto una vez:
 --

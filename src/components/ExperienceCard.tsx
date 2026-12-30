@@ -1,24 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Experience } from "@/data/experiences";
-import type { Guide } from "@/data/guides";
+import { getCategory, getTownName } from "@/data/catalog";
+import type { Experience } from "@/lib/catalog";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
+import { formatUSD } from "@/lib/money";
 import { brandColorClasses } from "@/lib/colors";
+import GuideAvatar from "./GuideAvatar";
 import ExperienceCardActions from "./ExperienceCardActions";
 
 export default function ExperienceCard({
   experience,
-  guide,
   locale,
   dict,
 }: {
   experience: Experience;
-  guide: Guide;
   locale: Locale;
   dict: Dictionary;
 }) {
-  const color = brandColorClasses[experience.color];
+  const { guide } = experience;
+  const category = getCategory(experience.categorySlug);
+  const color = brandColorClasses[category.color];
   const detailPath = `/${locale}/experiencias/${experience.slug}`;
 
   return (
@@ -27,18 +29,14 @@ export default function ExperienceCard({
       className="group flex flex-col overflow-hidden rounded-2xl border border-bosque/10 bg-white shadow-sm transition-shadow hover:shadow-lg"
     >
       <div className={`relative h-40 ${color.bg}`}>
-        <Image
-          src={experience.image}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className="object-cover"
-        />
-
-        {experience.isNew && (
-          <span className="absolute top-3 left-3 rounded-full bg-acento px-3 py-1 text-xs font-bold text-bosque shadow">
-            {dict.home.newBadge}
-          </span>
+        {experience.photoUrl && (
+          <Image
+            src={experience.photoUrl}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover"
+          />
         )}
 
         <ExperienceCardActions
@@ -53,20 +51,16 @@ export default function ExperienceCard({
           }}
         />
 
-        <span
-          className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-verde text-lg text-white shadow"
-          aria-hidden
-          title={guide.name}
-        >
-          {guide.emoji}
+        <span className="absolute bottom-3 left-3 rounded-full border-2 border-white shadow">
+          <GuideAvatar name={guide.name} photoUrl={guide.photoUrl} size={40} />
         </span>
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="flex items-center gap-1 text-xs font-semibold text-bosque/50">
-          <span aria-hidden>📍</span> {experience.city[locale]}
+          <span aria-hidden>📍</span> {getTownName(experience.townSlug)}
           <span className="text-bosque/30">·</span>
-          <span className={color.text}>{experience.category[locale]}</span>
+          <span className={color.text}>{category.name[locale]}</span>
         </p>
         <h3 className="font-heading text-lg font-bold text-bosque group-hover:text-verde">
           {experience.title[locale]}
@@ -82,7 +76,7 @@ export default function ExperienceCard({
         <div className="mt-auto flex items-end justify-between pt-3">
           <p className="text-sm text-bosque/60">
             <span className="font-heading text-xl font-bold text-bosque">
-              ${experience.priceUSD}
+              {formatUSD(experience.priceUSD)}
             </span>{" "}
             / {dict.experience.personUnit}
           </p>

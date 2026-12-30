@@ -1,0 +1,55 @@
+import Link from "next/link";
+import { signOut } from "@/app/admin/actions";
+
+const sections = [
+  { href: "/admin", label: "Reservas" },
+  { href: "/admin/guias", label: "Guías" },
+  { href: "/admin/experiencias", label: "Experiencias" },
+];
+
+export default function AdminShell({
+  current,
+  children,
+}: {
+  current: "/admin" | "/admin/guias" | "/admin/experiencias";
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="min-h-screen bg-[#F4FAF7]">
+      <header className="border-b border-bosque/10 bg-white">
+        <div className="flex items-center justify-between px-4 py-4 sm:px-6">
+          <p className="font-heading text-xl font-bold text-bosque">
+            Panel de Nahtivo
+          </p>
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="rounded-full border border-bosque/20 px-4 py-2 text-sm font-semibold text-bosque hover:bg-bosque/5"
+            >
+              Cerrar sesión
+            </button>
+          </form>
+        </div>
+        <nav className="flex gap-5 px-4 sm:px-6">
+          {sections.map((section) => (
+            <Link
+              key={section.href}
+              href={section.href}
+              aria-current={section.href === current ? "page" : undefined}
+              className={`border-b-2 pb-3 text-sm font-semibold ${
+                section.href === current
+                  ? "border-verde text-verde"
+                  : "border-transparent text-bosque/60 hover:text-bosque"
+              }`}
+            >
+              {section.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+        {children}
+      </main>
+    </div>
+  );
+}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { Experience } from "@/data/experiences";
+import { formatUSD, totalUSD } from "@/lib/money";
+import type { Experience } from "@/lib/catalog";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -229,7 +230,7 @@ export default function BookingForm({
           {t.totalLabel}
         </span>
         <span className="font-heading text-xl font-extrabold text-bosque">
-          ${experience.priceUSD * Math.max(people || 0, 0)}
+          {formatUSD(totalUSD(experience.priceUSD, Math.max(people || 0, 0)))}
         </span>
       </div>
 
