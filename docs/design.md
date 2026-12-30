@@ -51,6 +51,8 @@ Flat blocks of color, one per section. Defined in `src/app/globals.css`.
   fix it. Keep what the person typed.
 - Use the right phone keyboard and autofill for email, phone and name.
 - Ask only for what the booking needs.
+- Passwords: one field with a "Mostrar" button (`PasswordField`), never typed
+  twice. Account pages use `AccountScreen`.
 
 ## Spacing and shapes
 

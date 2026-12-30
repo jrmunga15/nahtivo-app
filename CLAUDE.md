@@ -31,8 +31,7 @@ travelers find, book and pay for an experience with a local guide.
   and a desktop mockup and wait for his OK before building. Follow "Screens".
 - **Everything else: build, then Jose reviews.** Code, test and push to a
   branch without asking first.
-- Merging to `main` deploys to the live site through Vercel, so never merge or
-  push to `main` without Jose's approval.
+- Merging to `main` deploys live: never merge or push to it without Jose's OK.
 - **Teach as you go.** In plain language, say what changes for visitors, then
   briefly the technical why. Define a term the first time.
 - **Never look generic.** This is what frustrates Jose most. See below.
@@ -66,8 +65,7 @@ for admins, so send screenshots.
   "podés"), never *tú*. English is a natural version, not a literal one.
 - Be specific: name the town, the trail, the coffee, the person. If a sentence
   would fit any travel site, rewrite it.
-- **Look chosen by Jose (2026-12-30): "La salida del sábado".** Keep it. The
-  rules are in `docs/design.md`.
+- **Look (Jose, 2026-12-30): "La salida del sábado".** Rules: `docs/design.md`.
 - In `public/`, only `landing/hero.jpg` and `foto1`-`foto3.jpg` look like the
   real Ahuachapán. The rest look like stock: don't use them without asking.
 - Don't say "certificados" until real guides are certified.
@@ -129,6 +127,8 @@ for admins, so send screenshots.
   Refunds are made by hand in Wompi's panel, then marked in `/admin`.
 - **An email must never break a booking:** send with `after()`. `/admin/conexiones`
   shows the state of the database, Wompi and Resend keys.
+- **Password links** (`password-reset.ts`): opening one must not spend it, since
+  email scanners open links. Without Resend, "Olvidé mi contraseña" is hidden.
 - **Environment variables** live in Vercel and `.env.local`, never in git:
   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `WOMPI_APP_ID`, `WOMPI_API_SECRET`,
@@ -146,4 +146,4 @@ one line what changed. Update it when:
 - a line here is no longer true: fix or delete it
 
 Leave out task status, change history, secrets, and anything obvious from the
-code. Aim for under 150 lines. If it grows past that, trim before adding.
+code. Keep it under 150 lines: trim before adding.

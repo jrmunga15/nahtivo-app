@@ -26,3 +26,13 @@ export const safeRedirect = (value: unknown, fallback: string) =>
   typeof value === "string" && /^\/(es|en)(\/[^\\\s]*)?$/.test(value)
     ? value
     : fallback;
+
+// Where to go once signed in. "/admin" is there for whoever forgot the
+// password on the panel's own login page.
+export const afterLogin = (value: unknown, locale: string) =>
+  value === "/admin" ? value : safeRedirect(value, `/${locale}/cuenta`);
+
+export const loginPath = (redirectTo: string, locale: string) =>
+  redirectTo === "/admin"
+    ? "/admin/login"
+    : `/${locale}/cuenta/ingresar?${new URLSearchParams({ redirect: redirectTo })}`;

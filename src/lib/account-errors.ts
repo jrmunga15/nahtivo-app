@@ -22,16 +22,22 @@ export function profileErrors(values: { fullName: unknown; phone: unknown }) {
   return errors;
 }
 
+export function passwordError(password: unknown) {
+  if (typeof password !== "string" || password.length === 0) return "required";
+  if (password.length < 8) return "shortPassword";
+  // Supabase refuses more than 72 bytes.
+  return new TextEncoder().encode(password).length > 72 ? "longPassword" : null;
+}
+
 export function signUpErrors(values: Record<AccountField, unknown>) {
   const errors = profileErrors(values);
   const email = emailError(cleanEmail(values.email));
   if (email) errors.email = email;
 
   const { password, confirmPassword } = values;
-  if (typeof password !== "string" || password.length === 0) {
-    errors.password = "required";
-  } else if (password.length < 8) {
-    errors.password = "shortPassword";
+  const invalidPassword = passwordError(password);
+  if (invalidPassword) {
+    errors.password = invalidPassword;
   } else if (password !== confirmPassword) {
     errors.confirmPassword = "passwordMismatch";
   }

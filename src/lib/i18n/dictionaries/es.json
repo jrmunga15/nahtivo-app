@@ -166,7 +166,8 @@
         "generic": "Algo salió mal. Intentá de nuevo.",
         "shortPassword": "Usá al menos 8 caracteres.",
         "passwordMismatch": "No es igual a la de arriba. Escribila otra vez.",
-        "emailInUse": "Ya hay una cuenta con este correo. Ingresá con el enlace de abajo."
+        "emailInUse": "Ya hay una cuenta con este correo. Ingresá con el enlace de abajo.",
+        "longPassword": "Usá una más corta: hasta 70 caracteres."
       },
       "passwordHint": "Al menos 8 caracteres."
     },
@@ -177,14 +178,15 @@
       "passwordLabel": "Contraseña",
       "submit": "Ingresar",
       "submitting": "Ingresando...",
-      "noAccount": "¿Todavía no tenés cuenta?",
-      "signUpLink": "Registrate acá",
       "errors": {
         "invalidCredentials": "El correo o la contraseña no coinciden. Revisá los dos.",
         "emailNotConfirmed": "Falta confirmar este correo. Abrí el enlace que te mandamos.",
         "tooMany": "Probaste demasiadas veces. Esperá unos minutos.",
         "generic": "Algo salió mal. Intentá de nuevo."
-      }
+      },
+      "forgot": "Olvidé mi contraseña",
+      "createAccount": "No tengo cuenta: crear una",
+      "findBooking": "Reservé sin cuenta: buscar mi reserva"
     },
     "dashboard": {
       "title": "Mi cuenta",
@@ -210,6 +212,45 @@
       "refundNone": "Sin devolución",
       "cancelFailed": "No pudimos cancelar tu reserva. Revisá cómo quedó aquí abajo e intentá de nuevo.",
       "cancelDone": "Tu reserva quedó cancelada."
+    },
+    "password": {
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "showLabel": "Mostrar contraseña",
+      "hideLabel": "Ocultar contraseña"
+    },
+    "reset": {
+      "askTitle": "¿Olvidaste tu contraseña?",
+      "askBody": "Escribí tu correo y te mandamos un enlace para poner una nueva.",
+      "ask": "Mandame el enlace",
+      "sending": "Mandando…",
+      "backToLogin": "Volver a ingresar",
+      "sentTitle": "Revisá tu correo",
+      "sentBody": "Si hay una cuenta con {email}, el enlace te llega en unos minutos. Sirve una sola vez y vence en una hora.",
+      "notArrived": "¿No llegó? Buscalo en correo no deseado.",
+      "sendAgain": "Mandar otra vez",
+      "sentAgain": "Listo, va de nuevo. Usá el correo más nuevo.",
+      "help": "Pedir ayuda por WhatsApp",
+      "badLinkTitle": "Este enlace ya no sirve",
+      "badLinkBody": "Vence en una hora y se usa una sola vez. Pedí otro: si te llegaron varios, abrí el más nuevo.",
+      "askAnother": "Mandame otro enlace",
+      "newTitle": "Poné tu contraseña nueva",
+      "newBody": "Es para la cuenta {email}.",
+      "newLabel": "Contraseña nueva",
+      "newHint": "Al menos 8 caracteres. Una frase corta es más fácil de recordar.",
+      "save": "Guardar y entrar",
+      "saving": "Guardando…",
+      "doneTitle": "Listo, tu contraseña cambió.",
+      "doneBody": "Ya estás en tu cuenta. En los otros aparatos hay que ingresar de nuevo.",
+      "loadingTitle": "Abriendo tu enlace…",
+      "loadingBody": "Un momento, estamos revisando que todavía sirva.",
+      "email": {
+        "subject": "Tu enlace para poner una contraseña nueva",
+        "title": "Poné una contraseña nueva",
+        "intro": "Pediste cambiar tu contraseña de Nahtivo. Tocá el botón para poner una nueva.",
+        "button": "Poner contraseña nueva",
+        "note": "El enlace vence en una hora y sirve una sola vez.\n\n¿No fuiste vos? No hagás nada: tu contraseña sigue igual."
+      }
     }
   },
   "footer": {

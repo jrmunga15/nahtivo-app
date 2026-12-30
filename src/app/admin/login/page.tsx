@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { isEmailConfigured } from "@/lib/email";
 import { signIn } from "../actions";
 
 export default async function AdminLoginPage({
@@ -63,6 +65,14 @@ export default async function AdminLoginPage({
         >
           Entrar
         </button>
+        {isEmailConfigured() && (
+          <Link
+            href="/es/cuenta/olvide?redirect=/admin"
+            className="mt-3 flex min-h-11 items-center justify-center font-semibold text-bosque underline underline-offset-4"
+          >
+            Olvidé mi contraseña
+          </Link>
+        )}
       </form>
     </div>
   );

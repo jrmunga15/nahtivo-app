@@ -6,6 +6,8 @@ type FieldProps = {
   multiline?: boolean;
   // On a green or blue block, where red text alone would be hard to read.
   onDark?: boolean;
+  // A button inside the field, such as "Show" for a password.
+  trailing?: React.ReactNode;
 } & React.InputHTMLAttributes<HTMLInputElement> &
   Pick<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "rows">;
 
@@ -18,6 +20,7 @@ export default function Field({
   error,
   multiline = false,
   onDark = false,
+  trailing,
   ...input
 }: FieldProps) {
   const describedBy = [error && `${id}-error`, hint && `${id}-hint`]
@@ -30,7 +33,7 @@ export default function Field({
     "aria-describedby": describedBy || undefined,
     className: `min-h-12 w-full rounded-lg border-2 bg-white px-3 py-2 text-lg text-bosque placeholder:text-bosque/75 focus:border-verde focus:outline-none focus:ring-2 focus:ring-verde ${
       error ? "border-red-700" : "border-bosque/65"
-    }`,
+    } ${trailing ? "pr-28" : ""}`,
   };
 
   return (
@@ -42,6 +45,11 @@ export default function Field({
         <textarea
           {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
         />
+      ) : trailing ? (
+        <div className="relative">
+          <input {...props} />
+          {trailing}
+        </div>
       ) : (
         <input {...props} />
       )}

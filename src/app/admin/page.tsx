@@ -28,8 +28,11 @@ function formatDate(value: string) {
   });
 }
 
-export default async function AdminPage() {
+export default async function AdminPage({
+  searchParams,
+}: PageProps<"/admin">) {
   const supabase = await requireAdmin();
+  const { estado } = await searchParams;
 
   const [{ data: reservations, error }, { data: subscribers }] = await Promise.all([
     supabase
@@ -50,6 +53,14 @@ export default async function AdminPage() {
 
   return (
     <AdminShell current="/admin">
+      {estado === "clave" && (
+        <p
+          role="status"
+          className="mb-8 rounded-xl bg-verde/10 px-4 py-3 font-semibold text-verde"
+        >
+          Tu contraseña cambió. En los otros aparatos hay que ingresar de nuevo.
+        </p>
+      )}
       <section className="mb-12">
         <h2 className="mb-4 font-heading text-lg font-bold text-bosque">
           Reservas ({reservations.length})

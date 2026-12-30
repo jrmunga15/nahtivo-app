@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Field from "@/components/Field";
+import { accountButton, accountLink } from "@/components/account/AccountScreen";
+import PasswordField from "@/components/account/PasswordField";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { cleanEmail, emailError } from "@/lib/contact";
 import { focusField } from "@/lib/focus-field";
@@ -14,10 +16,15 @@ export default function SignInForm({
   dict,
   redirectTo,
   signUpHref,
+  resetHref,
+  findHref,
 }: {
   dict: Dictionary;
   redirectTo: string;
   signUpHref: string;
+  // Missing while the site can't send emails.
+  resetHref?: string;
+  findHref: string;
 }) {
   const t = dict.account.signIn;
   const messages: Record<string, string> = {
@@ -82,7 +89,6 @@ export default function SignInForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-2xl border border-bosque/10 bg-white p-5 text-bosque sm:p-6"
     >
       <div className="space-y-5">
         <Field
@@ -100,10 +106,10 @@ export default function SignInForm({
           }}
           error={errors.email && messages[errors.email]}
         />
-        <Field
+        <PasswordField
+          dict={dict}
           id="signin-password"
           label={t.passwordLabel}
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => {
@@ -120,23 +126,23 @@ export default function SignInForm({
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="mt-6 w-full rounded-full bg-acento px-6 py-3 text-lg font-semibold text-bosque transition-opacity hover:opacity-90 disabled:opacity-60"
-      >
+      <button type="submit" disabled={submitting} className={accountButton}>
         {submitting ? t.submitting : t.submit}
       </button>
 
-      <p className="mt-3 text-center text-[17px] text-bosque/80">
-        {t.noAccount}{" "}
-        <Link
-          href={signUpHref}
-          className="inline-flex min-h-11 items-center font-semibold text-rios underline underline-offset-4"
-        >
-          {t.signUpLink}
+      <div className="mt-4 flex flex-col items-start">
+        {resetHref && (
+          <Link href={resetHref} className={accountLink}>
+            {t.forgot}
+          </Link>
+        )}
+        <Link href={signUpHref} className={accountLink}>
+          {t.createAccount}
         </Link>
-      </p>
+        <Link href={findHref} className={accountLink}>
+          {t.findBooking}
+        </Link>
+      </div>
     </form>
   );
 }

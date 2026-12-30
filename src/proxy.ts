@@ -2,8 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isWaitlistMode } from "@/lib/siteMode";
 
-// "reserva" holds the private pages of people who already booked.
-const waitlistAllowedPages = /^(terminos|privacidad|reserva)(\/|$)/;
+// "reserva" holds the private pages of people who already booked. The two
+// password pages also serve /admin, which stays open.
+const waitlistAllowedPages =
+  /^(terminos|privacidad|reserva|cuenta\/(olvide|clave))(\/|$)/;
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

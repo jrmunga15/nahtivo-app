@@ -3,7 +3,9 @@ import { isValidLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/account";
 import { safeRedirect } from "@/lib/contact";
+import { isEmailConfigured } from "@/lib/email";
 import AppShell from "@/components/AppShell";
+import AccountScreen from "@/components/account/AccountScreen";
 import SignInForm from "@/components/account/SignInForm";
 
 export default async function SignInPage({
@@ -30,19 +32,19 @@ export default async function SignInPage({
 
   return (
     <AppShell locale={locale} dict={dict}>
-      <div className="mx-auto w-full max-w-sm px-5 py-14">
-        <h1 className="font-heading text-2xl font-extrabold text-bosque">
-          {t.title}
-        </h1>
-        <p className="mt-2 text-lg text-bosque/80">{t.subtitle}</p>
-        <div className="mt-6">
-          <SignInForm
-            dict={dict}
-            redirectTo={redirectTo}
-            signUpHref={signUpHref}
-          />
-        </div>
-      </div>
+      <AccountScreen title={t.title} body={<p>{t.subtitle}</p>}>
+        <SignInForm
+          dict={dict}
+          redirectTo={redirectTo}
+          signUpHref={signUpHref}
+          resetHref={
+            isEmailConfigured()
+              ? `/${locale}/cuenta/olvide?${new URLSearchParams({ redirect: redirectTo })}`
+              : undefined
+          }
+          findHref={`/${locale}/reserva`}
+        />
+      </AccountScreen>
     </AppShell>
   );
 }

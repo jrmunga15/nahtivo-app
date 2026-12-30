@@ -8,7 +8,7 @@ import {
   guideWhatsAppUrl,
   type Booking,
 } from "@/lib/bookings";
-import { notifyEmails, renderEmail, sendEmail } from "@/lib/email";
+import { SITE_URL, notifyEmails, renderEmail, sendEmail } from "@/lib/email";
 import {
   cancelRuleText,
   formatWhen,
@@ -21,8 +21,6 @@ import { whatsAppUrl } from "@/lib/social";
 import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 
 export type BookingEvent = "paid" | "cancelled" | "refunded";
-
-const SITE_URL = "https://www.nahtivo.com";
 
 const bookingUrl = (b: Booking, locale: Locale) =>
   SITE_URL +

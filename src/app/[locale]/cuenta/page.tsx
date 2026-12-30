@@ -65,6 +65,16 @@ export default async function AccountPage({
 
   return (
     <AppShell locale={locale} dict={dict}>
+      {search.estado === "clave" && (
+        <div role="status" className="bg-verde py-6 text-white">
+          <div className="mx-auto w-full max-w-3xl px-5 sm:px-6">
+            <p className="font-display text-2xl text-balance">
+              {dict.account.reset.doneTitle}
+            </p>
+            <p className="mt-2 text-lg">{dict.account.reset.doneBody}</p>
+          </div>
+        </div>
+      )}
       <div className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-6">
         <div className="flex items-center justify-between">
           <h1 className="font-heading text-2xl font-extrabold text-bosque">

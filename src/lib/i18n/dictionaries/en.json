@@ -166,7 +166,8 @@
         "generic": "Something went wrong. Please try again.",
         "shortPassword": "Use at least 8 characters.",
         "passwordMismatch": "This doesn’t match the one above. Type it again.",
-        "emailInUse": "There’s already an account with this email. Log in with the link below."
+        "emailInUse": "There’s already an account with this email. Log in with the link below.",
+        "longPassword": "Use a shorter one: up to 70 characters."
       },
       "passwordHint": "At least 8 characters."
     },
@@ -177,14 +178,15 @@
       "passwordLabel": "Password",
       "submit": "Log in",
       "submitting": "Logging in...",
-      "noAccount": "Don't have an account yet?",
-      "signUpLink": "Sign up here",
       "errors": {
         "invalidCredentials": "The email or password doesn’t match. Please check both.",
         "emailNotConfirmed": "This email isn’t confirmed yet. Open the link we sent you.",
         "tooMany": "Too many tries. Wait a few minutes.",
         "generic": "Something went wrong. Please try again."
-      }
+      },
+      "forgot": "I forgot my password",
+      "createAccount": "I don’t have an account: create one",
+      "findBooking": "I booked without an account: find my booking"
     },
     "dashboard": {
       "title": "My account",
@@ -210,6 +212,45 @@
       "refundNone": "No refund",
       "cancelFailed": "We couldn’t cancel your booking. Check its status below and try again.",
       "cancelDone": "Your booking is cancelled."
+    },
+    "password": {
+      "show": "Show",
+      "hide": "Hide",
+      "showLabel": "Show password",
+      "hideLabel": "Hide password"
+    },
+    "reset": {
+      "askTitle": "Forgot your password?",
+      "askBody": "Type your email and we’ll send you a link to set a new one.",
+      "ask": "Send me the link",
+      "sending": "Sending…",
+      "backToLogin": "Back to log in",
+      "sentTitle": "Check your email",
+      "sentBody": "If there’s an account with {email}, the link will arrive in a few minutes. It works once and expires in an hour.",
+      "notArrived": "Didn’t get it? Check your spam folder.",
+      "sendAgain": "Send it again",
+      "sentAgain": "Done, it’s on its way again. Use the newest email.",
+      "help": "Get help on WhatsApp",
+      "badLinkTitle": "This link no longer works",
+      "badLinkBody": "Links expire in an hour and work once. Ask for another one: if you got several, open the newest.",
+      "askAnother": "Send me another link",
+      "newTitle": "Set your new password",
+      "newBody": "This is for the account {email}.",
+      "newLabel": "New password",
+      "newHint": "At least 8 characters. A short phrase is easier to remember.",
+      "save": "Save and log in",
+      "saving": "Saving…",
+      "doneTitle": "Done, your password is changed.",
+      "doneBody": "You’re in your account. You’ll need to log in again on your other devices.",
+      "loadingTitle": "Opening your link…",
+      "loadingBody": "One moment, we’re checking that it still works.",
+      "email": {
+        "subject": "Your link to set a new password",
+        "title": "Set a new password",
+        "intro": "You asked to change your Nahtivo password. Tap the button to set a new one.",
+        "button": "Set new password",
+        "note": "The link expires in an hour and works once.\n\nWasn’t you? Do nothing: your password stays the same."
+      }
     }
   },
   "footer": {
