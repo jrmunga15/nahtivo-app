@@ -20,9 +20,8 @@ travelers find, book and pay for an experience with a local guide.
   payments and languages. Existing design and sample content can be replaced.
 - **No guide has agreed yet.** Jose knows people to ask. Prefer work that gets
   one real guide to one real paid booking over adding more features.
-- **Guides must pass Nahtivo Academy's initial course first**, then get a card
-  (not a "carné de guía": only the state's CORSATUR gives that). Never promise
-  otherwise, or publish the 15% / 85% split.
+- **Guides must pass Nahtivo Academy's initial course first**, then get a card,
+  not a "carné de guía" (only CORSATUR gives it). Never publish the 15/85 split.
 - **The waitlist page was only for a pitch (November 2026).** Leave it as is
   until Jose opens the new version.
 
@@ -147,4 +146,4 @@ one line what changed. Update it when:
 - something about the code cost time and would surprise the next session
 - a line here is no longer true: fix or delete it
 
-Leave out task status, history, secrets and the obvious. Keep it to 150 lines.
+Leave out task status, history, secrets and the obvious. Keep it under 150 lines.
